@@ -1,0 +1,48 @@
+{
+  "copy": {
+    "output_name": "{project_name}_release",
+    "edition": "standard",
+    "file_rules": {
+      "exts": [
+        ".pyc",
+        ".pyo"
+      ],
+      "file_paths": [
+        "requirements.txt",
+        "requirements-ocr.txt",
+        ".env.template"
+      ],
+      "include_paths": [
+        ".env"
+      ]
+    }
+  },
+  "package": {
+    "format": "zip",
+    "archive_name": "{project_name}.zip"
+  },
+  "test": {
+    "entrypoint": "main.py",
+    "args": [
+      "{test_project}",
+      "all"
+    ]
+  },
+  "obfuscate": {
+    "output_name": "{input_name}_obfuscated",
+    "keep": [
+      "__main__.py"
+    ],
+    "keep_paths": [
+      "main.py",
+      "start_ocr_service.py",
+      ".env",
+      "config.yaml",
+      "ocr_service/assets",
+      "ocr_service/pipeline.yaml"
+    ]
+  },
+  "compile": {
+    "output_name": "{input_name}_so"
+  }
+}

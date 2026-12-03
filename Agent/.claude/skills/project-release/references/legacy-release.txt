@@ -1,0 +1,15 @@
+发布说明（适用于客户服务器本地部署）：
+
+发布流程：
+1 使用release.py将需要发布的项目文件复制到指定位置（注意版本控制）
+2 使用obfuscate_names.py将项目文件夹和文件名字消除语义
+3 使用release_to_cython.py将代码编译为c语言（在linux环境下加密，可先在windows下测试通）
+4 使用encrypt_so_tree.py选择文件夹批量加密文件夹下的so文件
+5 将加密后的项目文件夹改名，删除不需要的文件
+
+软件加密流程：
+1 windows安装威步CodeMeter SDK StartCenter，此时会同步安装CodeMeter
+2 插入母锁（吊牌上6002847即为公司码）
+3 用CodeMeter SDK StartCenter中的AxProtector加密单个.so文件（只需要选择文件，设置公司码和产品码），参看《CmAct中文指导手册》3章节
+文件较多也可以用ncrypt_so_tree.py批量加密，注意设置脚本中的AxProtector路径和加密命令中的公司码和产品码（校审产品产品码为1）
+***切记将加密后的代码发给客户之前自己在无许可的环境下测试未加密的能跑通，加密后的会提示需要许可。给客户发的是加密后的，千万不要发错

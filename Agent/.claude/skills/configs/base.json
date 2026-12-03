@@ -1,0 +1,11 @@
+{
+  "copy": {
+    "edition": "standard",
+    "file_rules": {
+      "exts": [".pyc", ".pyo"]
+    }
+  },
+  "package": {
+    "format": "zip"
+  }
+}
