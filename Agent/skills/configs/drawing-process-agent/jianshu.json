@@ -3,9 +3,20 @@
     "output_name": "{project_name}_release",
     "edition": "standard",
     "file_rules": {
+      "dir_paths": [
+        "dev",
+        "verify_tools",
+        ".plan",
+        "data",
+        "specs",
+        "dev_utils"
+      ],
       "exts": [
         ".pyc",
-        ".pyo"
+        ".pyo",
+        ".md",
+        ".txt",
+        ".toml"
       ],
       "file_paths": [
         "requirements.txt",
@@ -13,13 +24,38 @@
         ".env.template"
       ],
       "include_paths": [
-        ".env"
+        ".env",
+        "main.py",
+        "start_ocr_service.py"
+      ],
+      "root_file_exts": [
+        ".py"
+      ],
+      "files": [
+        ".DS_Store",
+        "Thumbs.db",
+        "*.log",
+        "*.tmp",
+        ".env",
+        ".gitignore",
+        ".toml"
       ]
     }
   },
   "package": {
     "format": "zip",
-    "archive_name": "{project_name}.zip"
+    "archive_name": "{project_name}.zip",
+    "file_rules": {
+      "exts": [
+        ".md",
+        ".txt",
+        ".toml"
+      ],
+      "files": [
+        ".gitignore",
+        ".toml"
+      ]
+    }
   },
   "test": {
     "entrypoint": "main.py",
@@ -43,6 +79,17 @@
     ]
   },
   "compile": {
-    "output_name": "{input_name}_so"
+    "output_name": "{input_name}_so",
+    "copy_exts": [
+      ".json",
+      ".env",
+      ".yaml",
+      ".yml",
+      ".pth",
+      ".shx",
+      ".TTF",
+      "docx",
+      ".pdiparams"
+    ]
   }
 }

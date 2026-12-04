@@ -533,6 +533,16 @@ def rewrite_py_source(src: str, mapper: NameMapper, pkg_ctx,
                         edits.append((off(arg), off(arg, True), new_seg.encode("utf-8")))
 
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            statement = parent.get(node)
+            if isinstance(statement, ast.Expr):
+                owner = parent.get(statement)
+                if (
+                    isinstance(
+                        owner, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+                    )
+                    and owner.body[0] is statement
+                ):
+                    continue
             v = node.value
             new_v = None
             # 1) 含路径分隔符：按相对路径后缀逐段替换（自动消歧）
@@ -692,8 +702,9 @@ def main():
     print(f"模式：{mode}")
     print("=" * 60)
 
-    # 1) 改写 .py 源码引用
-    changed, warnings = [], []
+    # 1) 校验整批 Python 改写结果后再写回
+    changed: dict[str, str] = {}
+    warnings: list[str] = []
     for rel in py_files:
         p = root / rel
         try:
@@ -706,9 +717,18 @@ def main():
                                            path_mapper, args.aggressive_strings)
         warnings.extend(f"{rel}：{w}" for w in warns)
         if new_src != src:
-            changed.append(rel.as_posix())
-            if not dry:
-                p.write_text(new_src, encoding="utf-8")
+            try:
+                ast.parse(new_src, filename=str(rel))
+            except SyntaxError as error:
+                sys.exit(
+                    f"{rel}:{error.lineno}:{error.offset}："
+                    f"混淆改写生成无效 Python：{error.msg}"
+                )
+            changed[rel.as_posix()] = new_src
+
+    if not dry:
+        for relative_path, new_src in changed.items():
+            (root / relative_path).write_text(new_src, encoding="utf-8")
 
     # 2) 其他文本文件的点分路径替换
     changed_text = []

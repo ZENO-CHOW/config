@@ -39,7 +39,7 @@ release/skills/
 
 ## 文件规则
 
-- `dirs` 和 `files` 按目录名或文件名排除，支持通配符。`dir_paths` 和 `file_paths` 按当前步骤输入根目录下的相对路径精确排除。`exts` 按扩展名排除。
+- `dirs` 和 `files` 按目录名或文件名排除，支持通配符。`dir_paths` 和 `file_paths` 按当前步骤输入根目录下的相对路径精确排除。`exts` 按扩展名排除。 `root_file_exts` 仅排除输入根目录下对应扩展名的文件。
 - `include` 按名称强制保留，`include_paths` 按相对路径强制保留。强制保留优先于排除，强制保留整个目录时也保留其中的内容。
 - 用 `"edition": "standard"` 可采用脚本的通用规则，`file_rules` 对应字段的列表会整体替换。只提供 `file_rules` 时，从空规则开始。要只选择指定路径，可将 `files` 设为 `["*"]` 再用 `include_paths` 列出路径。
 

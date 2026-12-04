@@ -37,6 +37,7 @@ from typing import Any
 #     file_paths    : 相对项目根目录的文件路径（精确匹配，用 / 分隔），
 #                     用于只排除某个特定位置的文件，而不影响同名文件
 #     exts          : 扩展名（以 . 开头，如 ".pyc"），命中即排除
+#     root_file_exts: 仅对项目根目录的文件按扩展名排除
 #
 #   强制包含规则（优先级最高，命中后无视上面所有排除规则）：
 #     include       : 名称（支持通配符），任意层级的文件/目录命中即强制包含
@@ -63,6 +64,7 @@ EDITIONS: dict[str, dict[str, list[str]]] = {
         "files": [".DS_Store", "Thumbs.db", "*.log", "*.tmp", ".env"],
         "file_paths": [],
         "exts": [".pyc", ".pyo", ".md", ".txt"],
+        "root_file_exts": [],
         "include": [],
         "include_paths": [],
     },
@@ -98,6 +100,7 @@ def copy_project(src: Path, dst: Path, rules: dict[str, list[str]]) -> tuple[int
     skipped = 0
     ex_dir_paths = norm_paths(rules["dir_paths"])
     ex_file_paths = norm_paths(rules.get("file_paths", []))
+    root_file_exts = set(rules.get("root_file_exts", []))
     inc_paths = norm_paths(rules["include_paths"])
     inc_names = rules["include"]
 
@@ -159,6 +162,7 @@ def copy_project(src: Path, dst: Path, rules: dict[str, list[str]]) -> tuple[int
                     continue
                 # 3) 命中排除规则：跳过
                 if (match_any(f, rules["files"]) or ext in rules["exts"]
+                        or (not rel_root and ext in root_file_exts)
                         or rel_f in ex_file_paths):
                     print(f"  [排除文件] {rel_f}")
                     skipped += 1
