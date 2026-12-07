@@ -1,0 +1,4 @@
+interface:
+  display_name: "校审结果坐标修正"
+  short_description: "按图纸和展示原文修正校审坐标，同步分图结果与标注索引"
+  default_prompt: "用 $review-coordinate-datasets 核对并修正指定项目的校审结果坐标。"
