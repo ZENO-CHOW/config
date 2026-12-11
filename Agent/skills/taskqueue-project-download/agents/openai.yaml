@@ -1,0 +1,5 @@
+interface:
+  display_name: "TaskQueue 项目文件下载"
+  short_description: "确认项目、环境和目录后下载项目文件"
+policy:
+  allow_implicit_invocation: false
