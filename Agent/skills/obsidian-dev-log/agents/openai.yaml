@@ -1,0 +1,4 @@
+interface:
+  display_name: "Obsidian 开发日志整理"
+  short_description: "按现有模板整理开发日志，按月归档并校验任务、索引和图片引用"
+  default_prompt: "请用 $obsidian-dev-log 按当前模板整理我指定的开发日志，保留任务状态、技术细节和图片引用。"
