@@ -1,0 +1,6 @@
+interface:
+  display_name: "Local Project Review Run"
+  short_description: "Run local_review.py on explicitly addressed project data"
+  default_prompt: "Use $local-project-review-run to run the project at /absolute/path/to/project."
+policy:
+  allow_implicit_invocation: false
