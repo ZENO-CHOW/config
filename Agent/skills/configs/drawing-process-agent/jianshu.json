@@ -60,7 +60,9 @@
   "test": {
     "entrypoint": "main.py",
     "args": [
+      "--project_fold_name",
       "{test_project}",
+      "--step",
       "all"
     ]
   },
