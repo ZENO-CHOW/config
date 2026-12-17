@@ -7,6 +7,10 @@ description: "Only when explicitly invoked as $local-project-review-run, run thi
 
 Use this workflow only when the user explicitly invokes `$local-project-review-run`. Similar wording such as “run the local review script” does not activate this skill by itself.
 
+## External API calls
+
+Normal runs of this project use external APIs. An explicit invocation of `$local-project-review-run` authorizes calls to the providers and endpoints already configured for the project's recognition and review stages. This covers the selected projects' drawing inputs and derived review data required by those stages, including calls made by the runner's subprocesses. Run with the existing configuration without separate confirmation for those calls. Changes to API destinations or sending data outside the selected projects require separate authorization.
+
 ## Project paths and batch selection
 
 Accept absolute paths and relative paths stated alongside the explicit invocation. Resolve relative paths against the working directory from which the user invoked the task, unless the user specifies another base directory. Do not infer project locations from a repository's `projects/` folder, a prior run, `.env`, or nearby project names.
