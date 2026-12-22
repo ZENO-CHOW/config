@@ -1,0 +1,4 @@
+interface:
+  display_name: "配筋图 PDF 转可编辑 DXF"
+  short_description: "从矢量 PDF 还原轴网、文字和钢筋符号，用 OpenCAD MCP 生成并校验编辑版 DXF"
+  default_prompt: "使用 $cad-pdf-to-editable-dxf 将这张矢量配筋图 PDF 重建为可编辑的 DXF，并核对标注和渲染预览。"
