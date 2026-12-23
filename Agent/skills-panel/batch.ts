@@ -68,7 +68,7 @@ function drawBatch(): void {
     const n = chosen().size;
     if (!n) reviewing = false;
     batch.classList.toggle("removing",!install());
-    el("#btitle").textContent = (reviewing ? "核对"+action()+"清单" : "批量管理") + " · " + (current.device || "未命名设备");
+    el("#btitle").textContent = (reviewing ? "核对"+action()+"清单" : "批量管理") + " · " + currentLabel();
     el("#methodLabel").hidden = !install();
     el("#removeLabel").hidden = install();
     el("#choose").hidden = reviewing;

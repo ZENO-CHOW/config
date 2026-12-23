@@ -20,13 +20,14 @@ def snapshot():
         if raw is None:
             return 404, "未找到本机登记文件，请核对路径或手动导入。"
         data = registrar.parse_profile(raw, registrar.current_device())
+        registrar.encode_profile(data)  # Enforce the panel’s expanded size limit.
         return 200, data
     except registrar.DeviceMismatch:
         return 409, "设备别名不符，请核实 SKILLS_PANEL_DEVICE 和文件归属。"
     except PermissionError:
         return 403, "没有权限读取登记文件，请检查文件及目录权限。"
-    except (ValueError, RuntimeError, KeyError):
-        return 422, "请检查登记路径、设备别名和 v1 JSON 格式（最大 1 MiB，不能是软链接）。"
+    except (ValueError, RuntimeError, KeyError, RecursionError):
+        return 422, "请检查登记路径、设备别名和 v1/v2 JSON 格式（最大 1 MiB，不能是软链接）。"
     except OSError:
         return 500, "无法读取本机登记，请检查文件路径和系统权限。"
 

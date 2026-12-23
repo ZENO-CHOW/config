@@ -44,6 +44,7 @@ window.addEventListener("load", async () => {
     };
     try {
         const size = JSON.parse(text("#catalog")).length;
+        assert(!document.querySelector("#device") && !text("#context").trim(), "单设备无设备筛选或占位");
         assert(rows() === size && size > 0, "目录");
         assert(document.querySelectorAll("article .unknown").length === size * 5, "初始化未核对");
         assert(document.documentElement.scrollWidth <= innerWidth,"首页横向溢出");
@@ -91,12 +92,16 @@ window.addEventListener("load", async () => {
         change(first("codex"),"not_installed");
         click("#template");
         const template = JSON.parse(await downloadBlob.text());
-        assert(filename==="skills.example.json" && template.version===1 && template.device==="" &&
+        assert(filename==="skills.example.json" && template.version===2 && template.installations.length===0 && template.device==="" &&
             Object.keys(template.agents).length===5 && agents.every(id => JSON.stringify(template.agents[id])==="{}"),"共享模板");
         change("#which","当前配置");
         const personal = field("#peek textarea").value;
         assert(!personal.includes("工作电脑") && JSON.parse(personal).agents.codex["ai-code-inspection"]==="not_installed","设备独立");
-        for (const invalid of ["{", "[]", "null", work.replace('"version": 1','"version": 2'),
+        for (const invalid of ["{", "[]", "null", work.replace('"version": 2','"version": 3'),
+            work.replace('"version"', '"installations":[],"version"'),
+            work.replace('"scope": "unknown"', '"scope": "repo"'),
+            work.replace('"scope": "unknown"', '"scope": "repo","repoRoot":"../unsafe"'),
+            work.replace('"method": "symlink"', '"method": "copy"'),
             work.replace("codex","other"), work.replace("symlink","true"), work.replace("codex","__proto__"),
             work.replace("ai-code-inspection","../secret"),work.replace("工作电脑","a".repeat(31)),
             work.replace('"version"', '"path":"x","version"'), " ".repeat(1048577)]) {
@@ -107,13 +112,17 @@ window.addEventListener("load", async () => {
         assert(field("#peek textarea").value===work, "导出重导");
         const extra = JSON.parse(work);
         extra.agents.codex.outside = "copy";
+        extra.installations.push({agent:"codex",skill:"outside",scope:"unknown",method:"copy"});
         extra.device = "<img src=x>";
         await upload(JSON.stringify(extra));
         click("#export");
         assert(JSON.parse(await downloadBlob.text()).agents.codex.outside==="copy" && !document.querySelector("img"),"外部技能与别名转义");
         change("#profile","0"); click("#quit");
+        assert(!document.querySelector("#device") && text("#context").includes("1 · 工作电脑"), "多设备仅显示当前记录");
         for (const [i,id] of agents.entries()) {
-            change("#agent",id); change("#installed",values[i]==="not_installed"?"no":values[i]);
+            change("#agent",id);
+            change("#installed",["ok","ok","no","ok","unknown"][i]);
+            change("#method",["symlink","copy","","unknown",""][i]);
             assert(!!document.querySelector('article [data-star="ai-code-inspection"]'),"智能体筛选 "+id);
             change("#installed",values[i]==="unknown"?"no":"unknown");
             assert(!document.querySelector('article [data-star="ai-code-inspection"]'),"状态区分 "+id);
@@ -132,9 +141,11 @@ window.addEventListener("load", async () => {
         assert(prompt.selectionEnd===prompt.value.length && text("#bstatus").includes("已选中"),"批量复制回退");
         denied = false; click("#copybatch"); await Promise.resolve();
         assert(copied === prompt.value && copied.includes("卸载"),"卸载复制");
-        click("#bclose"); change("#device","1"); click("#startBatch");
+        click("#bclose"); click("#manage"); change("#profile","1"); click("#quit");
+        click("#startBatch");
+        assert(text("#btitle").includes("2 · 个人笔记本"), "批量管理标明当前设备");
         assert(text("#tally").includes("0 项") && document.querySelectorAll(".pickCell:enabled").length===1,"切换设备清空选择");
-        click("#bclose"); change("#device","0"); click("#manage"); change("#which","当前配置");
+        click("#bclose"); click("#manage"); change("#profile","0"); change("#which","当前配置");
         assert(field("#peek textarea").value===work,"清单未修改配置");
         assert(storage.size===1 && [...storage.values()][0]==='["project-commit-message"]',"只有收藏持久化");
         assert(performance.getEntriesByType("resource").filter(r => !r.name.endsWith("favicon.ico")).length===0,"无附加请求");

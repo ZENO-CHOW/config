@@ -52,7 +52,7 @@ class TestServer(unittest.TestCase):
         path = root / "skills-panel/skills.local.json"
         path.parent.mkdir(parents=True)
         path.write_text(json.dumps(self.data))
-        self.assertEqual(json.loads(self.get(200)), self.data)
+        self.assertEqual(json.loads(self.get(200))["agents"], self.data["agents"])
 
     def test_read_and_refresh(self):
         self.get(404)
@@ -63,7 +63,11 @@ class TestServer(unittest.TestCase):
             self.path.write_bytes(raw)
             self.path.chmod(0o400)
             try:
-                self.assertEqual(json.loads(self.get(200)), self.data)
+                result = json.loads(self.get(200))
+                self.assertEqual(result["agents"], self.data["agents"])
+                self.assertEqual(result["version"], 2)
+                self.assertEqual(result["installations"], [
+                    dict(agent="agy", skill="extra", scope="unknown", method=state)])
                 self.assertEqual(self.path.read_bytes(), raw)
             finally:
                 self.path.chmod(0o600)

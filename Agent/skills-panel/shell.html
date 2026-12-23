@@ -81,19 +81,26 @@
 <button class="outline" id="stars" aria-label="只看收藏" title="只看收藏" aria-pressed="false">只看收藏</button>
 </div>
 <div class="filterBox">
-<select id="device" aria-label="当前设备">
-</select>
 <select id="agent" aria-label="筛选智能体">
 <option value="">全部智能体</option>
 </select>
-<select id="installed" aria-label="筛选安装情况">
-<option value="">安装情况</option>
+<select id="installed" aria-label="筛选安装状态">
+<option value="">安装状态不限</option>
 <option value="ok">已安装</option>
-<option value="symlink">软链接</option>
-<option value="copy">文件副本</option>
-<option value="installed">方式不明</option>
 <option value="no">未安装</option>
 <option value="unknown">未核对</option>
+</select>
+<select id="method" aria-label="筛选安装方式">
+<option value="">安装方式不限</option>
+<option value="symlink">软链接</option>
+<option value="copy">文件副本</option>
+<option value="unknown">方式不明</option>
+</select>
+<select id="scope" aria-label="筛选安装范围">
+<option value="">安装范围</option>
+<option value="user">用户级</option>
+<option value="repo">仓库级</option>
+<option value="unknown">范围待核对</option>
 </select>
 <button id="more" aria-label="更多筛选" aria-controls="advanced" aria-expanded="false" class="outline">筛选</button>
 </div>

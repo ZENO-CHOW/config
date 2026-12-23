@@ -1,16 +1,14 @@
 const settings = el<HTMLDialogElement>("#settings"), editor = el<HTMLDialogElement>("#editor");
-const device = select("device"), profile = select("profile"), alias = input("alias"), picker = input("picker");
+const profile = select("profile"), alias = input("alias"), picker = input("picker");
 const report = el("#report"), which = select("which");
 const matrix = el(".scroll");
 let editing: Skill;
 
 function syncProfiles(): void {
-    for (const dropdown of [device,profile]) {
-        dropdown.replaceChildren();
-        profiles.forEach((f,i) => dropdown.add(new Option(
-            `${i+1} · ${f === registered ? "登记 · " : ""}${f.device || "未命名设备"}${changed.has(f)?" *":""}`,String(i))));
-        dropdown.selectedIndex = profiles.indexOf(current);
-    }
+    profile.replaceChildren();
+    profiles.forEach((f,i) => profile.add(new Option(
+        profileLabel(f,i) + (changed.has(f) ? " *" : ""), String(i))));
+    profile.selectedIndex = profiles.indexOf(current);
 }
 function previewConfig(): void {
     el<HTMLTextAreaElement>("#peek textarea").value = serialize(!!which.selectedIndex);
@@ -61,7 +59,7 @@ function addProfile(config: Profile): void {
 }
 function edit(s: Skill, focus?: Agent): void {
     editing = s;
-    el("#editTitle").textContent = s.name+" · "+(current.device || "当前设备");
+    el("#editTitle").textContent = s.name+" · "+currentLabel();
     el("#editRows").innerHTML = ids.map(id => `<label class="editLine ${focus===id?"current":""}">
         ${clients[id]}${stateSelect(s,id)}</label>`).join("");
     editor.showModal();
@@ -93,7 +91,7 @@ function setupConfig(): void {
     button("export").onclick = () => download(false);
     button("import").onclick = () => picker.click();
     which.onchange = previewConfig;
-    for (const dropdown of [device,profile]) dropdown.onchange = () => switchProfile(profiles[dropdown.selectedIndex]);
+    profile.onchange = () => switchProfile(profiles[profile.selectedIndex]);
     alias.oninput = () => {
         current.device = alias.value.replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,"").trim();
         markEdited();
@@ -147,7 +145,8 @@ function setupDirectory(): void {
     category.add(new Option("不限分类",""));
     for (const name of new Set(skills.map(s => s.category))) category.add(new Option(name,name));
     for (const t of new Set(skills.flatMap(s => s.tags.split(" ")))) if (t) tag.add(new Option(t,t));
-    q.oninput = agent.onchange = installed.onchange = category.onchange = tag.onchange = render;
+    q.oninput = render;
+    for (const filter of [agent,installed,methodFilter,scopeFilter,category,tag]) filter.onchange = render;
     button("stars").innerHTML = icon("star")+"只看收藏";
     button("stars").onclick = () => { only = !only; render(); };
     button("startBatch").innerHTML = icon("check")+"批量管理";
@@ -222,10 +221,10 @@ function setupRegistration(): void {
             else profiles.push(data);
             registered = data;
             if (active) switchProfile(data);
-            else syncProfiles();
+            else refresh();
             const number = profiles.indexOf(data) + 1;
             status.textContent = active ? "已读取服务端登记，仅供核对。修改只在本页生效。" :
-                `当前配置已保留。请切换到第 ${number} 项查看最新登记。`;
+                `当前配置已保留。请在“矩阵与配置”中切换到第 ${number} 项查看最新登记。`;
         } catch (error) {
             status.classList.add("warn");
             status.textContent = "登记未更新，保留原记录。" + (error instanceof Error && !(error instanceof TypeError)

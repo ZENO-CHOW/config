@@ -47,7 +47,7 @@ class TestPanel(unittest.TestCase):
     def test_example_and_git(self) -> None:
         agents: dict = {key: {} for key in ("codex", "claude-code", "deepseek-harness", "opencode", "agy")}
         self.assertEqual(json.loads((HERE / "skills.example.json").read_text()),
-                         {"version": 1, "device": "", "agents": agents})
+                         {"version": 2, "device": "", "agents": agents, "installations": []})
         for name in ("skills.local.json", "skills.local (1).json", "../skills.local.json"):
             subprocess.run(["git", "check-ignore", "-q", name], cwd=HERE, check=True)
         self.assertEqual(subprocess.run(["git", "check-ignore", "-q", "skills.example.json"],

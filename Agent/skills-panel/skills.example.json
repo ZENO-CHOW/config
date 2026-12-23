@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "device": "",
   "agents": {
     "codex": {},
@@ -7,5 +7,6 @@
     "deepseek-harness": {},
     "opencode": {},
     "agy": {}
-  }
+  },
+  "installations": []
 }

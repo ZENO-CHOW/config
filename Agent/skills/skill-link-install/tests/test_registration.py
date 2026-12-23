@@ -40,6 +40,40 @@ class Registration(unittest.TestCase):
     def read(self):
         return json.loads(self.profile.read_bytes())
 
+    def test_locations_and_upgrade(self):
+        self.profile.parent.mkdir()
+        self.profile.write_bytes(b'{"version":1,"device":"","agents":{"agy":{"old":"installed","other":"copy"}}}')
+        self.profile.chmod(0o600)
+        (self.a.parent / ".git").mkdir()
+        (self.a.parent / ".git/HEAD").touch()
+        for folder in (self.root, self.home / "one/.agents/skills", self.home / "two/.codex/skills"):
+            folder.mkdir(parents=True)
+            if folder != self.root:
+                (folder.parent.parent / ".git").write_text("gitdir: elsewhere")
+            link = folder / self.a.name
+            link.symlink_to(self.a, target_is_directory=True)
+            cmd = [*REGISTER, "--agent", "codex", self.a, link]
+            self.command(cmd)
+            self.command(cmd)
+        data = self.read()
+        self.assertEqual(data["version"], 2)
+        rows = data["installations"]
+        self.assertEqual([i["scope"] for i in rows], ["unknown", "unknown", "user", "repo", "repo"])
+        self.assertEqual([i.get("repoRoot") for i in rows[2:]],
+                         [None, str(self.home / "one"), str(self.home / "two")])
+        self.assertEqual([i["method"] for i in rows[:2]], ["unknown", "copy"])
+        rows[2]["method"] = "copy"
+        data["agents"]["codex"][self.a.name] = "installed"
+        self.profile.write_text(json.dumps(data))
+        self.command(cmd)
+        self.assertEqual(data, self.read())
+        for bad in (dict(rows[-1], repoRoot="../repo"), dict(rows[-1], scope="user"),
+                    dict(rows[-1], method="copy"), dict(rows[-1], repoRoot=None)):
+            raw = json.dumps(dict(data, installations=rows + [bad])).encode()
+            self.profile.write_bytes(raw)
+            self.command(cmd, False)
+            self.assertEqual(raw, self.profile.read_bytes())
+
     def test_failed_replace(self):
         update = runpy.run_path(str(REGISTER[-1]))["update"]
         self.profile.parent.mkdir()
@@ -59,11 +93,13 @@ class Registration(unittest.TestCase):
         cmd = [*REGISTER, self.a, link]
         self.command(cmd)
         data = self.read()
+        data["installations"][0]["method"] = "copy"
         data["agents"]["codex"].update({self.a.name: "copy", "legacy": "unknown"})
         data["agents"]["agy"][self.a.name] = "not_installed"
         self.profile.write_text(json.dumps(data), encoding="utf-8-sig")
         (self.a / "SKILL.md").write_text("updated")
         self.command(cmd)
+        data["installations"][0]["method"] = "symlink"
         data["agents"]["codex"][self.a.name] = "symlink"
         self.assertEqual(self.read(), data)
         before = self.profile.stat().st_mtime_ns
@@ -78,7 +114,7 @@ class Registration(unittest.TestCase):
         self.assertEqual(self.profile.read_bytes(), raw)
         lock.unlink()
         for bad in (b"", b"{", b" " * 1048577, b'{"version":1,"version":1,"device":"","agents":{}}',
-                    raw.replace(b'"version": 1', b'"version": 2'), raw.replace(b'"agy"', b'"other"'),
+                    raw.replace(b'"version": 2', b'"version": 3'), raw.replace(b'"agy"', b'"other"'),
                     raw.replace(b'"symlink"', b'"invalid"'), raw.replace(b'"legacy"', b'"bad id"'),
                     json.dumps(dict(data, device="another")).encode()):
             self.profile.write_bytes(bad)

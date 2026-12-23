@@ -17,6 +17,9 @@ const byId = new Map(skills.map(s => [s.id, s]));
 const flows = ["html-flowchart", "business-flowchart-design"];
 const compareEnabled = flows.every(id => byId.has(id));
 const q = input("q"), agent = select("agent"), installed = select("installed");
+const methodFilter = select("method");
+const scopeFilter = select("scope");
+const scopes = {user:"用户级",repo:"仓库级",unknown:"范围待核对"};
 const category = select("category"), tag = select("tag");
 const details = el<HTMLDialogElement>("dialog");
 const stack: string[] = [];
@@ -97,13 +100,17 @@ function card(s: Skill): string {
         ${compare(s)}${view(s,"查看详情")}</div></article>`;
 }
 function matches(s: Skill): boolean {
-    const scope = agent.value ? [agent.value as Agent] : ids;
-    return (!only || stars.has(s.id)) && (!category.value || category.value === s.category)
-        && (!tag.value || s.tags.split(" ").includes(tag.value))
-        && (!installed.value || scope.some(id => {
-            const v = stateOf(s,id);
-            return v === installed.value || kind(v) === installed.value;
-        }));
+    if ((only && !stars.has(s.id)) || (category.value && category.value !== s.category)
+        || (tag.value && !s.tags.split(" ").includes(tag.value))) return false;
+    // Mixed methods share a summary. Match both attributes on one installation.
+    const scope = scopeFilter.value;
+    if (scope || methodFilter.value) {
+        return (!installed.value || installed.value === "ok") && current.installations.some(row =>
+            row.skill === s.id && (!agent.value || row.agent === agent.value)
+            && (!scope || row.scope === scope) && (!methodFilter.value || row.method === methodFilter.value));
+    }
+    return !installed.value || ids.some(id => (!agent.value || id === agent.value)
+        && kind(stateOf(s,id)) === installed.value);
 }
 function render(): void {
     const list = skills.filter(matches).map(s => ({s, rank: score(s,q.value)}))
@@ -115,10 +122,14 @@ function render(): void {
     button("stars").setAttribute("aria-pressed", String(only));
     button("more").innerHTML = icon("tune") + "筛选" + (filters ? " "+filters : "");
     button("more").classList.toggle("on", !!filters || !el("#advanced").hidden);
-    button("clearAll").hidden = !(filters || only || q.value || installed.value || agent.value);
+    const installationFilter = installed.value || methodFilter.value || scopeFilter.value;
+    button("clearAll").hidden = !(filters || only || q.value || installationFilter || agent.value);
     el("#title").textContent = `共 ${list.length} 项`;
-    el("#context").textContent = [category.value,tag.value,agent.value ? clients[agent.value as Agent] :
-        installed.value ? "任一智能体" : "", installed.value ? installed.selectedOptions[0].text : ""].filter(Boolean).join(" · ");
+    el("#context").textContent = [profiles.length > 1 ? "设备 " + currentLabel() : "",
+        category.value,tag.value,agent.value ? clients[agent.value as Agent] :
+        installationFilter ? "任一智能体" : "", installed.value && installed.selectedOptions[0].text,
+        methodFilter.value && methodFilter.selectedOptions[0].text,
+        scopeFilter.value && scopeFilter.selectedOptions[0].text].filter(Boolean).join(" · ");
     const summary = agent.value ? ["ok","no","unknown"].map((state,i) => {
         const total = skills.filter(s => kind(stateOf(s,agent.value as Agent)) === state).length;
         return ["已安装","未安装","未核对"][i] + " " + total;
@@ -134,7 +145,7 @@ function render(): void {
 function reset(text = ""): void {
     only = false;
     q.value = text;
-    agent.value = installed.value = category.value = tag.value = "";
+    agent.value = installed.value = methodFilter.value = scopeFilter.value = category.value = tag.value = "";
     render();
 }
 
@@ -152,13 +163,22 @@ function comparison(): string {
         <table><tr><th>比较项</th><th>技术流程图</th><th>业务流程图</th></tr>
         ${rows.map(([title,a,b]) => `<tr><th>${title}</th><td>${a}</td><td>${b}</td></tr>`).join("")}</table>`;
 }
+function installationDetails(s: Skill): string {
+    const rows = ids.flatMap(id => current.installations.filter(row => row.agent === id && row.skill === s.id));
+    if (!rows.length) return "";
+    return `<ul class="installations">${rows.map(row =>
+        `<li><b>${clients[row.agent]}</b> · ${scopes[row.scope]} · ${row.method === "unknown" ? "方式不明" : labels[row.method]}
+        ${row.repoRoot ? `<bdi dir="ltr">仓库根目录　${escapeText(row.repoRoot)}</bdi>` : ""}</li>`
+    ).join("")}</ul>`;
+}
+
 function information(s: Skill): string {
     const related = skills.filter(other => other !== s && other.category === s.category);
     return `<span class="tag">${escapeText(s.category)}</span> ${escapeText(s.tags)}
         <h3>何时选它</h3><p>${escapeText(s.brief)}</p>
         <div class="pair"><b>输入</b><span>${escapeText(s.input)}</span></div>
         <div class="pair"><b>输出</b><span>${escapeText(s.output)}</span></div>
-        <h3>${escapeText(current.device || "当前设备")} · 已安装 ${count(s)} / 5</h3>${chart(s)}
+        <h3>${escapeText(currentLabel())} · 已安装 ${count(s)} / 5</h3>${chart(s)}${installationDetails(s)}
         <div class="sample"><div class="row"><b class="grow">调用示例</b>
         <button class="action" id="copy">${icon("copy")}复制示例</button></div>
         <textarea readonly aria-label="调用示例" rows="3"></textarea><p class="feedback" role="status"></p>

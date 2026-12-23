@@ -71,6 +71,9 @@ dialog.wide{width:min(800px,96%)}
 .body h3{font-size:15px;margin:18px 0 7px}
 .pair{align-items:start;margin-top:9px}
 .pair b{flex:0 0 66px;color:var(--sub);font-weight:500}
+.body .installations{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
+.body .installations li{padding:7px 0;border-bottom:1px solid var(--line)}
+.body .installations bdi{display:block;color:var(--sub);overflow-wrap:anywhere;white-space:pre-wrap}
 .sample{background:#edf7f4;padding:14px;border-radius:12px;margin-top:18px}
 .sample textarea{width:100%;resize:vertical;background:white;border:1px solid #cee0db;border-radius:8px;padding:10px;font:13px/1.6 monospace;margin:9px 0 0}
 .sample .row,.body>.row{flex-wrap:wrap}
@@ -201,6 +204,8 @@ main{display:block}
 .extra #reset{margin-left:auto}
 .legend{gap:12px;font-size:13px;color:var(--sub);margin-bottom:16px;flex-wrap:wrap}
 .legend span{display:inline-flex;align-items:center;gap:5px}
+#context{overflow-wrap:anywhere}
+#context:empty{display:none}
 .legend svg{width:16px}
 .legend b{color:var(--ink)}
 .legend button{min-height:28px}
@@ -440,14 +445,21 @@ article h3 button:hover{color:var(--t);background:none;text-decoration:underline
  #stars{min-height:38px;white-space:nowrap}
 #stars.on{color:var(--t);background:var(--soft);border-color:#84bdad}
 #stars.on svg{fill:var(--t)}
-.control .filterBox{width:auto}
+@media(max-width:1060px){.control .filterBox{width:100%}
+.filterBox select{flex:1}
+}
 .control{gap:8px;margin-top:15px}
-@media(max-width:620px){.control .filterBox{flex:1;min-width:0}
+@media(max-width:760px){
+.control .filterBox{display:grid;grid-template-columns:calc(50% - 3.5px) minmax(0,1fr) auto;gap:7px}
+.filterBox #agent{grid-column:1/3}
+.filterBox #method{grid-column:2/4}
+.filterBox #more{grid-area:1/3;padding-inline:14px;font-size:13px}
+.filterBox select{width:100%;min-width:0;padding-inline:6px}
+#scope{grid-column:1/-1}
+}
+@media(max-width:620px){
 .control #stars{height:44px;font-size:12px;padding:0 8px;gap:4px}
 .control #stars svg{width:15px}
-.filterBox #more{font-size:0;gap:0;padding:0 10px}
-.filterBox #agent{flex:1.45}
-.filterBox select{padding:0 1px}
 }
 @media(max-width:370px){.control #stars{font-size:0;gap:0;width:38px}
 .control #stars svg{width:18px}
@@ -609,7 +621,7 @@ article h3 button:hover{color:var(--t);background:none;text-decoration:underline
 .brand .action{font-size:11px}
 }
 
-#device,#profile{max-width:220px;text-overflow:ellipsis}
+#profile{max-width:220px;text-overflow:ellipsis}
 #editTitle,#btitle,.body,.id{overflow-wrap:anywhere}
 #settings .scroll{max-height:43vh}
 #settings select{max-width:100%}
@@ -619,8 +631,6 @@ article h3 button:hover{color:var(--t);background:none;text-decoration:underline
 #batch .bfoot{flex:none}
 #app{min-height:100vh}
 @media(max-width:620px){
-  .control .filterBox{flex-basis:100%}
-  .filterBox #device{flex:1 1 100%;max-width:none}
   #settings .subbar label{width:100%}
   #settings .subbar input{width:75%;max-width:none}
 }
