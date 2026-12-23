@@ -4,7 +4,10 @@ param(
     [string[]] $SourceDirectories,
 
     [Parameter(Mandatory)]
-    [string] $DestinationRoot
+    [string] $DestinationRoot,
+
+    [ValidateSet('codex', 'claude-code', 'deepseek-harness', 'opencode', 'agy')]
+    [string] $Agent
 )
 
 $ErrorActionPreference = 'Stop'
@@ -48,7 +51,8 @@ $links = foreach ($sourceDirectory in $SourceDirectories) {
     }
     $skillNames[$source.Name] = $true
 
-    $sourcePrefix = $source.FullName.TrimEnd('\') + '\'
+    $separator = [IO.Path]::DirectorySeparatorChar
+    $sourcePrefix = $source.FullName.TrimEnd($separator) + $separator
     if ($destinationPath -eq $source.FullName -or $destinationPath.StartsWith($sourcePrefix, [StringComparison]::OrdinalIgnoreCase)) {
         throw "Install directory is inside the skill source: $($source.FullName)"
     }
@@ -70,6 +74,13 @@ if (-not $destinationExists) {
     New-Item -ItemType Directory -Path $destinationPath | Out-Null
 }
 
+$python = Get-Command -Name py, python3, python -CommandType Application -ErrorAction SilentlyContinue |
+    Select-Object -First 1
+$registerArgs = @()
+if ($python.Name -eq 'py.exe') { $registerArgs += '-3' }
+$registerArgs += @('-I', (Join-Path $PSScriptRoot 'register-link.py'))
+if ($Agent) { $registerArgs += @('--agent', $Agent.ToLowerInvariant()) }
+$registrationFailed = $false
 foreach ($link in $links) {
     $status = 'Reused'
     if (-not $link.Existing) {
@@ -93,4 +104,14 @@ foreach ($link in $links) {
         Path = $item.FullName
         Target = $link.Source
     }
+
+    try {
+        if (-not $python) { throw 'Python 3 is required for registration' }
+        & $python.Source @registerArgs $link.Source $item.FullName
+        if ($LASTEXITCODE -ne 0) { throw "Registrar exited with code $LASTEXITCODE" }
+    } catch {
+        $registrationFailed = $true
+        Write-Warning "Link verified but registration failed for $($item.FullName): $_"
+    }
 }
+if ($registrationFailed) { throw 'One or more verified links could not be registered' }

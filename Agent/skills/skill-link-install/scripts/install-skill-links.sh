@@ -2,11 +2,20 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 DESTINATION_ROOT SOURCE_DIRECTORY [SOURCE_DIRECTORY ...]" >&2
+  echo "Usage: $0 [--agent ID] DESTINATION_ROOT SOURCE_DIRECTORY [SOURCE_DIRECTORY ...]" >&2
   exit 2
 }
 
+agent_args=()
+if [[ ${1-} == --agent ]]; then
+  case ${2-} in
+    codex|claude-code|opencode|agy|deepseek-harness) agent_args=(--agent "$2");;
+    *) usage;;
+  esac
+  shift 2
+fi
 (( $# >= 2 )) || usage
+registrar="$(dirname -- "$(realpath -e -- "${BASH_SOURCE[0]}")")/register-link.py"
 
 destination_input=$1
 shift
@@ -61,6 +70,7 @@ done
 
 mkdir -p -- "$destination"
 
+registration_status=0
 for index in "${!sources[@]}"; do
   source=${sources[$index]}
   name=${names[$index]}
@@ -83,4 +93,9 @@ for index in "${!sources[@]}"; do
   }
 
   printf '%s\t%s\t%s\n' "$status" "$target" "$source"
+  if ! python3 -I "$registrar" "${agent_args[@]}" "$source" "$target"; then
+    echo "Link verified but registration failed: $target" >&2
+    registration_status=1
+  fi
 done
+exit "$registration_status"

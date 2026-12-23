@@ -1,0 +1,6 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "strict": true, "module": "none", "noEmitOnError": true
+  },
+  "files": ["icons.ts", "config.ts", "directory.ts", "batch.ts", "panel.ts"]
+}

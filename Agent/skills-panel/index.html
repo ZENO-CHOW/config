@@ -1,0 +1,1692 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>技能安装面板</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:var(--background,#f7f9f9);color:var(--foreground,#172b30);font:14px/1.6 var(--font-sans,system-ui),"Microsoft YaHei",sans-serif}
+
+#app{--ink:#182f33;--sub:#566b70;--line:#dee6e6;--t:#006f60;--soft:#e1f4ef;background:#f7f9f9;color:var(--ink);color-scheme:light}
+
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{background:none;padding:0;border:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;transition:background .15s,color .15s}
+button:hover{color:var(--t);background:#eaf5f2}
+button:focus-visible,select:focus-visible{outline:3px solid #40b7a9;outline-offset:2px}
+svg{width:18px;height:18px;flex:none;vertical-align:middle}
+h1,h2,h3,p{margin:0}
+h2{font-size:19px}
+small,.hint{font-size:12px;color:var(--sub)}
+.row,header,.brand,.quick,.box,.top,.pair{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.wrap{width:min(1180px,93%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.brand{min-height:65px;gap:12px;font-size:16px;font-weight:600}
+.brand b{font-size:21px;letter-spacing:-.6px}
+.logo{height:32px;width:32px}
+.slash{color:#b2bebe;font-weight:400}
+.badge{font-weight:500;background:#fff4db;color:#845110;padding:3px 9px;border-radius:6px;font-size:12px}
+.outline,select,.action{padding:7px 12px;border:1px solid #d6dfde;background:white;font-size:13px;font-weight:500}
+.action{background:var(--t);color:white;border-color:var(--t)}
+.action:hover{background:#005648;color:white}
+
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(108deg,#e8f6f0 20%,#d8f0e9);border:1px solid #cce6de;margin:24px 0 27px;padding:26px 3.2%;border-radius:18px}
+.hero:before{position:absolute;content:"";inset:0;background-image:radial-gradient(#82bbb0 1px,transparent 1px);background-size:14px 14px;mask-image:linear-gradient(90deg,transparent 50%,#0009);z-index:-2}
+
+h1{font-size:28px;letter-spacing:.5px;line-height:1.35}
+.art{width:32%;height:96%;position:absolute;right:1%;top:2%;z-index:-1}
+.box{width:67%;padding:0 14px;background:white;border:1px solid #bad9d1;border-radius:11px;height:54px;margin:17px 0 13px;box-shadow:0 3px 9px #15463b0d}
+.box:focus-within{border-color:#129681;box-shadow:0 0 0 3px #10977c22}
+.box>svg{color:var(--t);width:22px;height:22px}
+input{border:none;outline:none;background:none;min-width:0;flex:1;font-size:16px}
+input::placeholder{color:#798b90}
+kbd{border:1px solid var(--line);color:var(--sub);border-radius:5px;padding:0 7px;font:14px/24px monospace}
+.quick{gap:8px;flex-wrap:wrap;color:var(--sub);font-size:13px}
+.quick button{background:#ffffffa6;border:1px solid #cde5de;color:#24584f;padding:4px 10px;border-radius:99px}
+.quick button:hover,.quick button.on{background:var(--t);color:#fff}
+
+.on,.on small{background:var(--soft);color:var(--t);font-weight:600}
+select{height:37px;border-radius:8px;padding:0 7px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+
+article{background:#fff;border:1px solid var(--line);padding:20px 20px 14px;border-radius:14px;display:flex;flex-direction:column;gap:13px;position:relative;box-shadow:0 2px 3px #1c3e3b04}
+article:hover{border-color:#8cbbb2;box-shadow:0 4px 14px #1245350b}
+.tile{border-radius:12px;color:var(--ico);background:var(--wash);width:44px;height:44px;display:grid;place-items:center;flex:none}
+.tile svg{width:25px;height:25px}
+.top{gap:12px}
+.top h3{font-size:17px}
+.id{font:12px/1.65 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:var(--sub)}
+.fav{padding:7px;align-self:start;color:#718589;z-index:1}
+.fav[aria-pressed=true]{color:#be7400}
+.fav[aria-pressed=true] svg{fill:#ffc95a}
+article p{color:#44565c;flex:1}
+.link{color:var(--t);font-size:13px;font-weight:600;padding:3px}
+.tag{background:#f2f4f5;border-radius:5px;padding:2px 7px;font-size:12px}
+.internal{color:#884d0e;background:#fff1dc}
+.empty{text-align:center;padding:46px 12px;grid-column:1/-1}
+.empty p{margin:8px 0 16px}
+footer{padding:24px 0;text-align:center;color:var(--sub);font-size:12px}
+
+dialog{border:0;border-radius:16px;color:var(--ink);padding:0;width:min(640px,94%);max-width:none;max-height:90%;box-shadow:0 16px 44px #00000024}
+dialog::backdrop{background:#102d3266}
+dialog.wide{width:min(800px,96%)}
+.head{padding:16px 22px;position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:2}
+.close{padding:7px}
+.body{padding:20px 24px;overflow-wrap:anywhere}
+.body h3{font-size:15px;margin:18px 0 7px}
+.pair{align-items:start;margin-top:9px}
+.pair b{flex:0 0 66px;color:var(--sub);font-weight:500}
+.sample{background:#edf7f4;padding:14px;border-radius:12px;margin-top:18px}
+.sample textarea{width:100%;resize:vertical;background:white;border:1px solid #cee0db;border-radius:8px;padding:10px;font:13px/1.6 monospace;margin:9px 0 0}
+.sample .row,.body>.row{flex-wrap:wrap}
+.feedback{color:var(--t);font-size:13px}
+.related{margin-top:16px}
+.related button{margin-right:8px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;margin-top:12px}
+td,th{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child{width:17%;color:var(--sub);font-size:13px}
+th{background:#f2f7f7}
+tr:first-child th{color:var(--t)}
+[hidden]{display:none!important}
+
+@media(max-width:1040px){
+.grid{gap:12px}
+article{padding:15px}
+.top{gap:8px}
+.tile{width:37px;height:37px}
+.top h3{font-size:16px}
+}
+
+@media(max-width:920px){main{display:block}
+.hero{margin:15px 0}
+.art{width:29%}
+.box{width:72%}
+}
+
+@media(max-width:730px){.art{display:none}
+.box{width:100%;margin:12px 0;height:46px}
+.hero{padding:19px}
+.brand{gap:7px;font-size:14px;min-height:55px}
+.brand b{font-size:17px}
+.logo{width:26px}
+.badge{padding:3px 5px;font-size:11px}
+h1{font-size:23px}
+.grid{grid-template-columns:1fr}
+.quick{gap:5px;font-size:12px}
+.quick button{padding:4px 8px}
+.quick span,kbd{display:none}
+.head,.body{padding:14px}
+table{font-size:13px}
+td,th{padding:9px 5px}
+.fav{padding:6px}
+.box{padding:0 9px;gap:6px}
+.box input{font-size:14px}
+}
+
+@media(max-width:540px){
+.quick button:last-child{display:none}
+.hero{padding:16px 12px}
+.tile{width:36px;height:36px}
+.brand{gap:5px}
+.id{font-size:11px}
+}
+
+#settings{width:min(1040px,96%)}
+.configrow{display:flex;align-items:stretch;gap:12px;margin-bottom:14px}
+.configrow section{flex:1;min-width:0;padding:15px;border-radius:12px;background:#f3f7f8}
+.configrow section+section{background:#edf7f4}
+.configrow p{font-size:13px;margin:7px 0}
+.configrow code{display:block;color:var(--sub);font-size:12px;overflow-wrap:anywhere}
+.configrow .row{flex-wrap:wrap;gap:6px}
+.scroll{overflow:auto;max-height:365px;margin:10px 0;border:1px solid var(--line);border-radius:10px}
+.scroll table{min-width:760px;margin:0;font-size:13px}
+.scroll th,.scroll td{padding:8px;text-align:center;vertical-align:middle}
+.scroll th{position:sticky;top:0;z-index:1}
+.scroll th:first-child,.scroll td:first-child{width:154px;position:sticky;left:0;background:#f8fbfb;text-align:left}
+.scroll th:first-child{z-index:2}
+.scroll select{width:100%;height:32px;padding:0 2px;border-color:transparent;background:#f3f5f7;color:#617379}
+.scroll select.ok{background:#dff5ed;color:#026553}
+.scroll select.no{color:#8c5b15;background:#fff5e2}
+.scroll tr:hover td{background:#f7faf9}
+.scroll .id{font-size:10px}
+.subbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.subbar input{border:1px solid #c4d4d2;border-radius:8px;padding:6px 10px;font-size:14px;max-width:205px}
+.subbar input:focus{border-color:var(--t)}
+#report{color:var(--t);font-size:13px;margin:8px 0}
+#report.warn{color:#9d4b12}
+#peek textarea{width:100%;font:13px/1.45 monospace;border:1px solid var(--line);resize:vertical}
+summary{cursor:pointer;color:var(--t);font-size:13px}
+
+@media(max-width:740px){.configrow{flex-direction:column;gap:8px}
+.configrow section{padding:10px}
+.scroll th:first-child,.scroll td:first-child{width:113px}
+.scroll table{min-width:695px}
+.scroll .id{display:none}
+.subbar input{max-width:150px}
+.configrow .outline,.configrow .action{font-size:12px;padding:6px 8px}
+}
+
+
+#app{--ink:#132f33;--sub:#50656b;--t:#006b59;--soft:#def4ec;--line:#dbe6e3;background:#f5f8f7;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+
+#app *{scrollbar-color:#9abdb4 transparent;caret-color:var(--t)}
+
+#app ::selection{background:#bde9db;color:#133d34}
+
+.wrap{width:min(1192px,92%)}
+header{background:#fff}
+.brand{min-height:68px}
+.brand b{letter-spacing:-.3px}
+.brand .badge{background:#f2f5f4;color:var(--sub);font-weight:500}
+.brand .action{min-height:40px;padding-inline:16px}
+
+.hero{margin:24px 0 20px;padding:24px 3%;background:linear-gradient(110deg,#e5f5ee,#d7f1eb);border:0;border-radius:22px}
+.hero:before{background-size:16px 16px;opacity:.72}
+.art{right:2.5%;width:31%;height:100%;top:0}
+.hero h1{font-size:27px}
+.box{width:65%;margin:15px 0 9px;box-shadow:0 3px 5px #13433707;height:52px;border-color:#c2dbd3}
+.box input::placeholder{color:#566b70}
+.quick{gap:5px}
+.quick button,.quick button:last-child{display:inline-flex;border:none;border-radius:6px;background:transparent;font-weight:500;padding:4px 10px;min-height:32px;color:#205c51}
+.quick span{margin-right:5px}
+.quick button:hover,.quick button.on{background:#fff;color:#00584a}
+.quick button:before{content:"";display:block;width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(-3deg)}
+.quick button:after{content:"";position:absolute;left:9px;width:10px;height:1.5px;background:currentColor;transform:rotate(-45deg)}
+.quick button{position:relative}
+
+main{display:block}
+.control,.filterBox,.legend,.bottom,.extra,.mhead{display:flex;align-items:center}
+.control{gap:12px;justify-content:space-between;margin:0 0 16px;flex-wrap:wrap}
+
+.filterBox,.extra{gap:9px;flex-wrap:wrap}
+.filterBox select,.filterBox button{height:38px;font-weight:500}
+.extra{background:white;border:1px solid var(--line);margin:-3px 0 16px;padding:12px;border-radius:12px;gap:12px}
+.extra label{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:13px}
+.extra label select{color:var(--ink)}
+.extra #reset{margin-left:auto}
+.legend{gap:12px;font-size:13px;color:var(--sub);margin-bottom:16px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend svg{width:16px}
+.legend b{color:var(--ink)}
+.legend button{min-height:28px}
+.legend .hint{margin-left:auto}
+
+.grid{gap:20px}
+.grid article{display:flex;gap:0;padding:22px 24px 14px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 3px 6px #163b3204;min-width:0;transition:border-color .18s}
+.grid article:hover{border-color:#8bb8ad;box-shadow:none}
+article .top{gap:14px}
+.top h3{font-size:19px;letter-spacing:.1px;line-height:1.45}
+.top .id{font-size:12.5px;margin-top:3px;line-height:1.4}
+.tile{width:48px;height:48px;border-radius:14px}
+.tile svg{width:27px;height:27px}
+.fav{padding:10px;width:44px;height:44px;margin-right:-9px;color:#61797d}
+.fav svg{width:20px;height:20px}
+.grid article p{font-size:14px;line-height:1.65;color:#40585d;margin:15px 0 17px;flex:1}
+.chart{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%;text-align:center}
+.slot{display:flex;flex-direction:column;align-items:stretch;gap:6px;background:none;font-size:13px;padding:0;position:relative;min-width:0}
+.slot:hover{background:none}
+.client{color:#40575c;line-height:1.24;font-weight:500;min-height:32px;display:flex;align-items:center;justify-content:center}
+.slot:hover .client{color:var(--t)}
+.slot .plate{display:flex;align-items:center;justify-content:center;gap:5px;padding:10px 0;font-weight:500;border-radius:9px;font-size:13px;line-height:20px}
+.slot:hover .plate,.slot:focus-visible .plate{box-shadow:inset 0 0 0 1.5px currentColor}
+.plate svg{width:16px;height:16px}
+.ok .plate,.good{color:#00634f;background:#e3f5ed}
+.no .plate,.absent{color:#984613;background:#fff0e2}
+.unknown .plate,.unsure{color:#526471;background:#f0f3f6}
+.slot.mark .client{color:var(--t);font-weight:700}
+.slot.mark .plate{box-shadow:inset 0 0 0 1.5px currentColor}
+
+.bottom{margin-top:20px;border-top:1px solid #e6ecea;padding-top:10px;font-size:13px;gap:7px;flex-wrap:wrap;color:var(--sub)}
+.bottom .link{min-height:36px;padding:0;color:var(--t)}
+.bottom .link svg{width:15px}
+.total{font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:5px}
+.total b{color:var(--ink);font-size:14px}
+.tag{font-size:12px}
+.bottom .tag{background:transparent;padding:0}
+.bottom .internal{color:#904317}
+.bottom .tag:before{content:"·";margin-right:7px;color:#859a99}
+
+#editor{width:min(450px,96%)}
+#editor .head{gap:10px}
+.editLine{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.editLine select{width:134px;height:44px}
+.editLine select.ok{background:#e3f5ed;color:#00634f}
+.editLine select.no{background:#fff0e2;color:#984613}
+.editLine select.unknown{background:#f0f3f6;color:#526471}
+.editLine.current{font-weight:700;color:var(--t)}
+.editEnd{display:flex;justify-content:end;gap:10px;margin-top:18px}
+.editEnd button{min-height:44px;padding-inline:18px}
+.head button,.close{min-width:40px;min-height:40px}
+#settings .scroll{max-height:560px}
+#settings .scroll td,#settings .scroll th{padding:7px}
+.scroll select{height:38px}
+.scroll td:first-child,.scroll th:first-child{width:204px}
+.miniMatrix{display:none}
+.matrixLine{margin:0 0 22px}
+.mhead{justify-content:space-between;margin-bottom:5px}
+.miniMatrix .mhead .link{min-height:38px}
+.agentlist{display:none}
+#editor .hint,#settings .hint{font-size:13px}
+.head .fav{margin:0}
+.feedback{margin-top:5px}
+
+#more.on{color:var(--t);background:var(--soft)}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #008572;outline-offset:2px}
+#clear{height:36px;width:36px}
+article h3 button{font-weight:inherit;text-align:left}
+article h3 button:hover{color:var(--t);background:none;text-decoration:underline;text-underline-offset:4px}
+
+@media(max-width:1160px){.wrap{width:94%}
+.grid article{padding:18px 17px 10px}
+.slot .plate,.client{font-size:12px}
+.slot .plate{gap:3px}
+.grid{gap:15px}
+.top h3{font-size:17px}
+.filterBox{gap:5px}
+}
+
+@media(max-width:1000px){.slot .plate{flex-direction:column;gap:3px;padding:7px 0}
+.chart{gap:4px}
+.control{gap:9px}
+.filterBox{width:100%;gap:9px}
+.hero{margin:16px 0 10px}
+.legend .hint{margin-left:0}
+.client{font-size:12px}
+.bottom{gap:6px}
+.extra label{flex:auto}
+.extra select{flex:1;max-width:100%}
+.legend{gap:8px}
+.hero h1{font-size:24px}
+}
+
+@media(max-width:845px){.grid{grid-template-columns:1fr}
+.slot .plate{flex-direction:row;gap:5px;padding:10px 0}
+.art{display:block;right:0;width:27%}
+.box{width:75%}
+.chart{gap:7px}
+.brand{min-height:57px}
+.hero{padding:18px}
+.hero .quick{gap:2px}
+.legend{margin-bottom:10px}
+.top h3{font-size:18px}
+.extra label{flex:1 1 190px}
+.extra #reset{padding:9px}
+.filterBox select,.filterBox button,.close,.head button{height:44px}
+.filterBox select{flex:1}
+.filterBox #more{flex:none}
+.bottom button.link{min-height:44px}
+.bottom{margin-top:15px;padding-top:6px}
+.grid article p{margin:11px 0 13px}
+.grid article{padding:18px 20px 8px}
+.miniMatrix{display:block}
+.scroll{display:none}
+.mhead strong{font-size:15px}
+#settings .hint{margin-bottom:18px}
+.head{padding:10px 14px}
+.id{font-size:12px}
+.badge{font-size:11px}
+.hero .quick button:last-child{display:none}
+.control{margin-bottom:10px}
+}
+
+@media(max-width:620px){.brand .action{padding:0 10px;font-size:12px;min-height:40px}
+.brand{gap:7px;font-size:14px}
+.brand b{font-size:17px}
+.brand .badge{font-size:11px;padding:3px 5px}
+.logo{width:27px}
+.hero .art{width:114px;height:74px;right:3px;top:-1px}
+.hero h1{font-size:21px;max-width:74%}
+.hero{padding:20px 14px 6px;margin:12px 0 7px;border-radius:16px}
+.box{width:100%;height:46px;margin:19px 0 2px}
+.box input{font-size:15px}
+.quick{justify-content:flex-start;flex-wrap:nowrap}
+.quick span{display:none}
+.hero .quick button{font-size:12px;min-height:44px;padding:4px 6px;white-space:nowrap}
+.quick button:before,.quick button:after{display:none}
+.filterBox{gap:6px}
+.filterBox select{font-size:12px;min-width:0;padding:0 4px;width:0}
+.filterBox #more{padding:0 9px;font-size:12px}
+.filterBox #agent{flex:1.4}
+.legend .hint{font-size:12px}
+.legend span{font-size:12px}
+.legend{gap:6px}
+.legend svg{width:14px}
+.grid article{padding:16px 14px 6px}
+.chart{gap:4px}
+.slot .plate{flex-direction:column;padding:7px 0;gap:3px}
+.slot .plate svg{width:17px;height:17px}
+.slot .client{font-size:12px;line-height:1.28;min-height:32px;letter-spacing:-.2px}
+.top .id{font-size:12px}
+.grid article p{font-size:14px}
+.tile{width:42px;height:42px}
+.top h3{font-size:17px}
+.bottom{font-size:12px}
+.bottom .link{font-size:12px}
+.bottom .link svg{display:none}
+.bottom .tag{font-size:11px}
+.total b{font-size:13px}
+.head .tile{display:none}
+.top{gap:9px}
+.brand .action svg{display:none}
+.grid{gap:12px}
+.head .fav{padding:4px}
+.extra label{flex-basis:100%}
+.bottom button.link{padding:0 2px}
+.head h2{font-size:17px}
+}
+
+@media(max-width:374px){.brand{gap:4px}
+.brand .slash{display:none}
+.brand .badge{font-size:10px}
+.brand .action{padding:0 6px}
+.hero h1{font-size:19px}
+.hero .art{width:91px}
+.hero .quick button{padding:3px 4px}
+.grid article{padding-inline:10px}
+.chart{gap:3px}
+.slot .client{font-size:11px;letter-spacing:-.4px}
+.bottom .tag{display:none}
+.bottom .internal{display:inline}
+.bottom{gap:3px}
+.filterBox #more{padding:0 6px}
+.extra label{flex-wrap:wrap}
+.body{padding:11px}
+.brand .logo{width:24px}
+}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}
+}
+
+.brand{white-space:nowrap}
+.brand .grow{min-width:0}
+.head .fav{flex-shrink:0}
+#app .slot .client{overflow-wrap:normal}
+.grid article .fav{margin:0 -6px 0 0}
+.slot{min-height:44px}
+.brand .action,.brand .outline{min-height:44px}
+#editor .editLine select:focus{outline:2px solid #00745f;outline-offset:2px}
+
+@media(max-width:420px){#editor .editLine{font-size:13px}
+#editor .editLine select{width:113px}
+.brand .action{padding:0 7px}
+.brand{gap:5px}
+.brand .badge{font-size:10px}
+.brand b{font-size:16px}
+.brand .logo{width:24px}
+.hero .art{top:-4px}
+.chart .slot .client{font-size:11.5px}
+.grid article .fav{margin:0}
+.top .id{font-size:11.5px}
+.head .id{font-size:11px}
+}
+
+@media(max-width:360px){.brand{font-size:12px;gap:4px}
+.brand b{font-size:14px}
+.brand .action{padding:0 5px}
+.brand .badge{font-size:10px;padding:2px 3px}
+.chart .slot .client{font-size:10.5px}
+.extra select{font-size:13px}
+.head .id{overflow-wrap:anywhere}
+.chart{gap:3px}
+.matrixLine .slot .client,.body .slot .client{font-size:10px}
+.miniMatrix .chart{gap:2px}
+}
+
+@media(min-width:621px) and (max-width:745px){.slot .plate{font-size:12px;gap:3px}
+.hero .art{width:25%;right:1%}
+}
+
+.grid article .link[data-compare]{margin-right:9px}
+.grid article .link[data-compare]+.link{margin-left:2px}
+.hero .quick button:nth-child(4){display:inline-flex}
+@media(max-width:420px){.grid article .link[data-compare]{margin-right:3px}
+.grid article:has([data-compare]) .tag{display:none}
+}
+ #stars{min-height:38px;white-space:nowrap}
+#stars.on{color:var(--t);background:var(--soft);border-color:#84bdad}
+#stars.on svg{fill:var(--t)}
+.control .filterBox{width:auto}
+.control{gap:8px;margin-top:15px}
+@media(max-width:620px){.control .filterBox{flex:1;min-width:0}
+.control #stars{height:44px;font-size:12px;padding:0 8px;gap:4px}
+.control #stars svg{width:15px}
+.filterBox #more{font-size:0;gap:0;padding:0 10px}
+.filterBox #agent{flex:1.45}
+.filterBox select{padding:0 1px}
+}
+@media(max-width:370px){.control #stars{font-size:0;gap:0;width:38px}
+.control #stars svg{width:18px}
+.control #more{padding-inline:8px}
+}
+
+.ctlLeft{display:flex;align-items:center;gap:10px}
+#startBatch{min-height:40px}
+#startBatch svg{width:16px}
+
+#batch{width:min(1050px,97%);max-height:94%;color:var(--ink);border-radius:18px;overscroll-behavior:contain}
+
+#batch[open]{display:flex;flex-direction:column}
+#batch .head{flex:none;padding:12px 24px}
+#batch #choose{display:flex;flex-direction:column;min-height:0}
+#batch .btools{padding:16px 24px 8px;flex:none}
+.bbrow,.switch,.bbrow label,.searchMini{display:flex;align-items:center;gap:10px}
+.bbrow{flex-wrap:wrap}
+.bbrow label{font-size:13px;color:var(--sub)}
+.bbrow select{height:40px;color:var(--ink)}
+.switch{padding:4px;background:#eef3f2;border-radius:11px;gap:3px;margin-right:6px}
+.switch button{font-weight:600;color:var(--sub);padding:7px 22px}
+.switch [aria-pressed=true]{color:var(--t);background:white;box-shadow:0 1px 4px #14292417}
+.switch [data-op=remove][aria-pressed=true]{color:#a43a24}
+.searchMini{width:180px;height:40px;gap:6px;border:1px solid #d6dfde;border-radius:8px;padding:0 10px}
+.searchMini input{font-size:14px;width:100%}
+.searchMini:focus-within{outline:2px solid var(--t)}
+#btips{font-size:13px;color:var(--sub);padding-top:4px}
+#pickall{min-height:38px}
+.pickgrid,#review{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 24px 14px}
+.pickRow{display:grid;align-items:center;grid-template-columns:minmax(226px,1.95fr) repeat(5,minmax(0,1fr));gap:8px;border-bottom:1px solid #e4ecea;padding:10px 0}
+.pickRow:hover{background:#f9fbfa}
+.pickHead,.pickHead:hover{background:#f1f6f4;position:sticky;top:0;z-index:2;padding:3px 0;min-height:52px;border-radius:8px 8px 0 0}
+.pickHead button,.rowName{font-size:13px;color:#34534f;min-height:44px;font-weight:600}
+.pickHead b{padding-left:12px;font-size:13px}
+.rowName{justify-content:start;text-align:left;gap:8px;padding:0 6px;min-width:0}
+.rowName b{font-size:14px}
+.rowName small{font:12px/1.5 ui-monospace,monospace;display:block;overflow-wrap:anywhere}
+.markBox{display:inline-flex;align-items:center;justify-content:center;flex:none;height:16px;width:16px;border-radius:5px;background:white;color:white;border:1px solid #819b96}
+.markBox svg{width:14px;height:14px}
+.picked .markBox,.partial .markBox{background:var(--t);border-color:var(--t)}
+.pickCell{font-size:13px;min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.pickCell small{display:none}
+.pickCell span.val{background:#f3f6f5;min-height:43px;border-radius:9px;display:flex;gap:7px;align-items:center;justify-content:center;color:var(--sub);border:1px solid transparent}
+.pickCell:not(:disabled) .val{border-color:#b5cec8;background:#fff;color:#1b5049}
+.pickCell .val svg{width:15px;height:15px}
+.pickCell:hover:not(:disabled) .val,.pickCell.picked:not(:disabled) .val{background:#e1f5ec;border-color:#198367;color:#00634f}
+.pickCell.picked .val{font-weight:600}
+#batch.removing .pickCell.picked .val{background:#fff0ea;border-color:#c26c53;color:#993c20}
+#batch.removing .picked .markBox,#batch.removing .partial .markBox,#batch.removing #copybatch:not(:disabled){background:#9f3821;border-color:#9f3821}
+#batch button:disabled{cursor:default}
+#batch button:disabled:hover{background:transparent}
+#batch button:disabled .markBox{border-color:#d8e0df;background:#edf1ef}
+#batch .bfoot button:disabled{color:#70837e;background:#edf2f0;border-color:#edf2f0}
+#batch .bfoot{padding:14px 24px 18px;border-top:1px solid var(--line);background:white;flex:none}
+.bfoot button{min-height:42px}
+#tally{font-size:14px}
+.bstatus{color:#48635e;font-size:13px;margin-bottom:8px}
+.bstatus:empty{display:none}
+#review{padding-top:15px}
+#chosenList{margin:12px 0 22px}
+.chosenRow{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:9px 0;font-size:13px}
+.chosenRow .id{display:block}
+.chosenRow button{min-width:36px;height:36px;color:#9f3821}
+#promptText{display:block;resize:vertical;width:100%;height:235px;border:1px solid #c6d7d3;border-radius:10px;background:#f6f9f8;font-size:14px;line-height:1.65;padding:14px;margin-top:10px}
+.pickEmpty{text-align:center;padding:40px 4px;color:var(--sub)}
+#batch .bfoot .action{min-width:128px}
+#batch .bfoot .action svg{width:16px}
+#batch .bbrow label select{max-width:160px}
+
+@media(max-width:900px){.pickRow{grid-template-columns:180px repeat(5,minmax(0,1fr));gap:4px}
+.pickCell{font-size:12px}
+.pickCell span.val{gap:4px}
+.pickHead button{font-size:12px;gap:4px}
+.searchMini{width:136px}
+.switch button{padding-inline:16px}
+.bbrow{gap:7px}
+.pickgrid,#review{padding-inline:14px}
+#batch .btools,#batch .bfoot,#batch .head{padding-inline:14px}
+.pickHead .markBox{display:none}
+}
+
+@media(max-width:760px){.pickRow{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:12px 0}
+.pickHead{display:none}
+.rowName{grid-column:1/-1;padding:0;gap:8px}
+.rowName small{font-size:11px}
+.pickCell small{display:flex;min-height:32px;align-items:center;justify-content:center;line-height:1.25;font-size:12px;letter-spacing:-.3px}
+.pickCell span.val{flex-direction:column;min-height:58px;gap:4px}
+.pickCell{gap:5px}
+.bbrow>.grow:empty{display:none}
+#batch .btools{padding-top:8px;padding-bottom:0}
+#batch .head{padding-block:6px}
+#batch .bfoot{padding-block:10px}
+.bbrow{justify-content:space-between}
+#batch .searchMini,#batch #bc{flex:1 1 38%;max-width:initial;min-width:0}
+#btips{min-width:60%;font-size:12px}
+#pickall{font-size:12px}
+#batch .switch{margin:0}
+#batch .switch button{padding:8px 15px}
+#batch .bfoot #tally{font-size:13px}
+#batch .bfoot .action{min-width:0}
+.bfoot .bbrow button{font-size:13px}
+.bstatus{font-size:12px;margin-bottom:3px}
+#batch .chosenRow{flex-wrap:wrap}
+.chosenRow .grow{flex-basis:50%}
+.chosenRow .id{font-size:11px}
+.bfoot #preview,.bfoot #copybatch{flex:1;min-width:115px}
+.bfoot #tally{flex-basis:76%}
+.bfoot #copybatch:only-child{flex:1}
+.bfoot #clearbatch{min-height:32px}
+.bfoot .bbrow{gap:4px}
+.bfoot:has(#preview[hidden]) #tally{flex-basis:auto}
+}
+
+@media(max-width:620px){.control .ctlLeft{width:100%;justify-content:space-between}
+#startBatch{min-height:44px;padding-inline:11px}
+#app .control #stars{font-size:13px;width:auto;padding-inline:10px;gap:5px}
+#batch .bbrow label{gap:4px;font-size:12px}
+#batch .bbrow label select{padding-inline:3px;max-width:110px}
+#batch .btools,#batch .bfoot,#batch .head,.pickgrid,#review{padding-inline:11px}
+#batch .switch button{padding:7px 11px;font-size:13px}
+.pickCell small{font-size:11px}
+.pickCell span.val{font-size:12px}
+.brand .badge{font-size:10px;padding:2px 4px}
+.brand{gap:4px;font-size:13px}
+.brand .action{padding-inline:6px}
+}
+
+@media(max-width:370px){.brand .logo{display:none}
+.brand .badge{font-size:10px}
+.pickCell small{font-size:10px}
+#batch .switch button{padding:7px 9px}
+#batch .bbrow label select{max-width:94px;font-size:12px}
+#batch .btools,#batch .bfoot,#batch .head,.pickgrid,#review{padding-inline:8px}
+.brand b{font-size:13px}
+.brand{font-size:12px}
+.pickCell span.val{font-size:11px}
+}
+
+@media(max-height:580px){#batch[open]{display:block}
+#batch #choose{display:block}
+#batch .bfoot{position:sticky;bottom:0;z-index:3}
+.pickgrid{overflow:visible}
+}
+
+#batch .pickHead .colName:disabled .markBox{background:#e5e9e8;border-color:#d8e0df}
+.pickgrid button{scroll-margin-top:68px}
+@media(max-width:760px){.chosenRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+.chosenRow .grow{grid-column:1;grid-row:1}
+.chosenRow>span{grid-column:1}
+.chosenRow button{grid-column:2;grid-row:1/4}
+.chosenRow>span:nth-child(3){font-size:12px;color:var(--sub)}
+.chosenRow .id{font-size:12px}
+.pickCell small{overflow-wrap:normal}
+}
+@media(max-width:480px) and (min-width:371px){.brand .logo{width:20px}
+.brand{font-size:12px;gap:4px}
+.brand b{font-size:14px}
+.brand .action{font-size:11px}
+}
+
+#device,#profile{max-width:220px;text-overflow:ellipsis}
+#editTitle,#btitle,.body,.id{overflow-wrap:anywhere}
+#settings .scroll{max-height:43vh}
+#settings select{max-width:100%}
+#settings .scroll table{min-width:988px}
+#editRows select{width:175px;max-width:55%}
+#batch #btitle{line-height:1.4}
+#batch .bfoot{flex:none}
+#app{min-height:100vh}
+@media(max-width:620px){
+  .control .filterBox{flex-basis:100%}
+  .filterBox #device{flex:1 1 100%;max-width:none}
+  #settings .subbar label{width:100%}
+  #settings .subbar input{width:75%;max-width:none}
+}
+
+#registration{display:flex;gap:12px;align-items:center;margin-bottom:16px;color:var(--sub);font-size:13px}
+#reload{flex:none}
+#loadStatus.warn{color:#a03c15}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<div class="wrap brand">
+<svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+<rect width="32" height="32" rx="9" fill="#007361"/>
+<path d="m6 11 10-5 10 5-10 5z" fill="#fff"/>
+<path d="m6 16 10 5 10-5M6 21l10 5 10-5" fill="none" stroke="#99f0d2" stroke-width="2.1" stroke-linejoin="round"/>
+</svg>
+<b>config</b>
+<span class="slash">/</span>技能安装面板<div class="grow">
+</div>
+<span class="badge">本地记录</span>
+<button id="manage" data-manage class="action">矩阵与配置</button>
+</div>
+</header>
+<div class="wrap">
+<section class="hero">
+<svg class="art" viewBox="0 0 360 210" aria-hidden="true">
+<defs>
+<g id="sheet" stroke="#187965" stroke-width="1.6" stroke-linejoin="round">
+<path d="M99 87v10q0 5 7 8l69 35q8 4 16 0l69-35q7-3 7-8V87" fill="#8dd5bd"/>
+<path d="m106 80 69-35q8-4 16 0l69 35q14 7 0 14l-69 35q-8 4-16 0l-69-35q-14-7 0-14Z"/>
+</g>
+</defs>
+<g stroke="#56a994" fill="none" stroke-width="1.5" stroke-dasharray="5 4">
+<path d="M12 120l64 33 107-54L324 28M48 28l273 139M239 128l66-33 45 23"/>
+</g>
+<g stroke="#187965" stroke-width="1.5" fill="#fff">
+<circle cx="48" cy="28" r="4"/>
+<circle cx="321" cy="167" r="4"/>
+<circle cx="324" cy="28" r="4"/>
+<circle cx="12" cy="120" r="4"/>
+<path d="m60 145 16-8 16 8v7l-16 8-16-8z" fill="#ffcf75"/>
+<path d="m60 145 16 8 16-8m-16 8v7"/>
+<rect x="298" y="87" width="14" height="14" rx="3" transform="rotate(45 305 94)" fill="#20b196"/>
+</g>
+<use href="#sheet" y="48" fill="#3eb395"/>
+<use href="#sheet" y="18" fill="#bdeddc"/>
+<use href="#sheet" y="-13" fill="#f6fffd"/>
+<path d="m164 61-32 5 7 16m63 5 32-5-7-16m-56 29 25-42" fill="none" stroke="#087765" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M95 24v22M84 35h22m160 112v16m-8-8h16M65 77v10m-5-5h10" stroke="#128c77" stroke-width="2.5"/>
+</svg>
+<h1>多端安装对照</h1>
+<div class="box">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<circle cx="10" cy="10" r="7"/>
+<path d="m15 15 6 6"/>
+</svg>
+<input id="q" aria-label="搜索技能" placeholder="搜索技能名或你想做的事" autocomplete="off">
+<kbd id="slash">/</kbd>
+<button id="clear" hidden aria-label="清空搜索">
+</button>
+</div>
+<div class="quick">
+<span>试试</span>
+<button>提交前检查代码</button>
+<button>写提交信息</button>
+<button>画流程图</button>
+<button>发布打包</button>
+</div>
+</section>
+<main>
+<div id="registration" hidden>
+<button class="outline" id="reload">刷新登记</button>
+<span role="status" id="loadStatus"></span>
+</div>
+<section>
+<div class="control">
+<div class="ctlLeft">
+<button class="action" id="startBatch">批量管理</button>
+<button class="outline" id="stars" aria-label="只看收藏" title="只看收藏" aria-pressed="false">只看收藏</button>
+</div>
+<div class="filterBox">
+<select id="device" aria-label="当前设备">
+</select>
+<select id="agent" aria-label="筛选智能体">
+<option value="">全部智能体</option>
+</select>
+<select id="installed" aria-label="筛选安装情况">
+<option value="">安装情况</option>
+<option value="ok">已安装</option>
+<option value="symlink">软链接</option>
+<option value="copy">文件副本</option>
+<option value="installed">方式不明</option>
+<option value="no">未安装</option>
+<option value="unknown">未核对</option>
+</select>
+<button id="more" aria-label="更多筛选" aria-controls="advanced" aria-expanded="false" class="outline">筛选</button>
+</div>
+</div>
+<div class="extra" id="advanced" hidden>
+<label>分类<select id="category">
+</select>
+</label>
+<label>标签<select id="tag">
+<option value="">全部标签</option>
+</select>
+</label>
+<button class="link" id="reset">重置筛选</button>
+</div>
+<div class="legend">
+<b tabindex="-1" id="title" aria-live="polite">
+</b>
+<span id="context">
+</span>
+<button class="link" id="clearAll" hidden>清空筛选</button>
+<span class="hint" id="summary">
+</span>
+</div>
+<div id="results" class="grid">
+</div>
+<div id="notice">
+</div>
+</section>
+</main>
+<footer>目录来自 Agent/skills · 状态来自登记或手动记录，重载页面前请导出 · 面板不会安装或卸载技能</footer>
+</div>
+<dialog aria-labelledby="heading">
+</dialog>
+<dialog id="settings" aria-labelledby="stitle">
+<div class="head row">
+<h2 class="grow" id="stitle">安装矩阵与配置</h2>
+<button aria-label="关闭配置" class="close" id="quit">
+</button>
+</div>
+<div class="body">
+<div class="configrow">
+<section>
+<b>空白模板 · 可共享</b>
+<code>skills.example.json</code>
+<p>定义版本和五个智能体。技能记录留空，未填写的状态一律为“未核对”。</p>
+<div class="row">
+<button id="template" class="outline">下载空白模板</button>
+<button id="blank" class="link">用模板新建</button>
+</div>
+</section>
+<section>
+<b>本机配置 · 不提交</b>
+<code>skills.local.json</code>
+<p>每台设备单独保存一份。请放在仓库与同步目录之外，不要填写敏感信息。</p>
+<div class="row">
+<button class="action" id="export">导出当前配置</button>
+<button class="outline" id="import">导入本机配置</button>
+<input type="file" accept=".json,application/json" id="picker" hidden>
+</div>
+</section>
+</div>
+<div class="subbar">
+<b>当前设备</b>
+<select aria-label="切换配置设备" id="profile">
+</select>
+<label>别名 <input id="alias" maxlength="30" placeholder="填写设备别名" autocomplete="off" spellcheck="false">
+</label>
+</div>
+<div id="report" role="status">
+</div>
+<div class="scroll">
+</div>
+<div class="miniMatrix">
+</div>
+<p class="hint">修改只影响本页记录，不会执行安装。关闭网页前请导出需要保留的配置。</p>
+<details id="peek">
+<summary>查看 JSON 与字段约定</summary>
+<p class="hint">symlink 软链接 · copy 文件副本 · installed 已安装但方式未知 · not_installed 已确认未安装 · 省略表示未核对</p>
+<select id="which" aria-label="配置预览">
+<option>当前配置</option>
+<option>空白模板</option>
+</select>
+<textarea readonly rows="9" aria-label="JSON 内容">
+</textarea>
+</details>
+</div>
+</dialog>
+<dialog id="editor" aria-labelledby="editTitle">
+<div class="row head">
+<h2 id="editTitle" class="grow">
+</h2>
+<button class="close" id="cancelEdit" aria-label="关闭">
+</button>
+</div>
+<div class="body">
+<p class="hint">仅修改当前设备的记录。请先核实安装情况，关闭前在矩阵中导出。</p>
+<div id="editRows">
+</div>
+<div class="editEnd">
+<button class="outline" id="cancel">取消</button>
+<button id="apply" class="action">更新记录</button>
+</div>
+</div>
+</dialog>
+<dialog id="batch" aria-labelledby="btitle">
+<div class="head row">
+<h2 class="grow" id="btitle">批量管理</h2>
+<button id="bclose" class="close" aria-label="关闭批量管理">
+</button>
+</div>
+<section id="choose">
+<div class="btools">
+<div class="bbrow">
+<div class="switch" aria-label="批量操作" role="group">
+<button data-op="install" aria-pressed="true">安装</button>
+<button data-op="remove" aria-pressed="false">卸载</button>
+</div>
+<label id="methodLabel">安装方式<select id="how">
+<option value="symlink">软链接</option>
+<option value="copy">文件副本</option>
+</select>
+</label>
+<label id="removeLabel" hidden>当前方式<select id="whichMethod">
+<option value="">不限方式</option>
+<option value="symlink">软链接</option>
+<option value="copy">文件副本</option>
+<option value="installed">方式不明</option>
+</select>
+</label>
+<div class="grow">
+</div>
+<div class="searchMini">
+<input id="bq" type="search" placeholder="搜索技能" aria-label="批量搜索技能">
+</div>
+<select id="bc" aria-label="选择智能体">
+<option value="">全部智能体</option>
+</select>
+</div>
+<div class="bbrow">
+<p class="grow" id="btips">
+</p>
+<button class="link" id="pickall">全选可操作项</button>
+</div>
+</div>
+<div class="pickgrid" id="pickgrid">
+</div>
+</section>
+<section id="review" hidden>
+<div class="bbrow">
+<button id="bback" class="link">返回选择</button>
+<span class="grow">
+</span>
+<b id="methodText">
+</b>
+</div>
+<div id="chosenList">
+</div>
+<label for="promptText">
+<b>发送给 Agent 的提示词</b>
+</label>
+<textarea id="promptText" readonly spellcheck="false">
+</textarea>
+</section>
+<div class="bfoot">
+<div class="bstatus" role="status" id="bstatus">
+</div>
+<div class="bbrow">
+<strong id="tally" aria-live="polite">
+</strong>
+<button class="link" id="clearbatch">清空</button>
+<div class="grow">
+</div>
+<button class="outline" id="preview">预览清单</button>
+<button class="action" id="copybatch">复制提示词</button>
+</div>
+</div>
+</dialog>
+</div>
+<script type="application/json" id="catalog">[{"name": "AI 代码审查", "category": "研发工具", "icon": "code", "tags": "Git 代码审查 质量检查 提交前检查代码", "brief": "提交前检查代码改动中的命名、分层、测试和文档问题。", "input": "项目范围、Git 变更或完整代码", "output": "逐步列出问题、验证结果与风险", "example": "检查项目内的 Git 变更，先报告问题，不要修复。", "id": "ai-code-inspection", "description": "本项目本地 Skill，用于高频、低熵地检查已修改的前后端代码，快速发现命名、代码质量、架构分层、测试、文档、注释和提交准备中的常识性问题。适用于“检查代码”“检查已修改代码”“看看改动有没有问题”“review 当前改动”“检查本次实现”等日常非上线检查。不要用于上线、发布、Release gate、生产验收或严格企业级安全验收；这些场景应切换到专门的 release/security gate Skill。", "display": "AI Code Inspection", "short": "日常前后端代码检查"}, {"name": "撰写提交信息", "category": "研发工具", "icon": "git", "tags": "Git 写提交信息 commit 提交说明", "brief": "把本次变更整理成简明的 Git 提交标题和正文。", "input": "暂存区差异或改动摘要、团队规范", "output": "可编辑的提交信息草稿", "example": "根据暂存区改动写一条中文提交信息，只输出草稿。", "id": "project-commit-message", "description": "为当前代码库生成简洁的提交信息。用于 Codex 需要起草、检查或改进 git 提交信息的场景，也用于执行用户已授权的提交。采用精简的 Conventional Commits 风格，只包含 header 和 body。", "display": "", "short": ""}, {"name": "技术流程图", "category": "可视化", "icon": "flow", "tags": "画流程图 HTML 技术文档 系统流程", "brief": "把接口调用、判断和异常分支画成独立的 HTML 流程图。", "input": "接口说明、调用顺序、异常分支", "output": "可在浏览器单独打开的 HTML 流程图", "example": "把登录校验的成功和失败分支画成 HTML 技术流程图。", "id": "html-flowchart", "description": "Create or revise clear, self-contained HTML flowcharts for project and business processes. Use when the deliverable should be an attractive, readable HTML diagram that does not depend on Draw.io or other desktop diagramming software.", "display": "", "short": ""}, {"name": "业务流程图", "category": "可视化", "icon": "chart", "tags": "画流程图 业务协作 审批流程 泳道", "brief": "按角色梳理业务步骤、交接关系和审批条件。", "input": "业务规则、参与角色、审批条件与例外", "output": "分层业务流程图和交接说明", "example": "把员工申请、主管审批、财务报销整理成业务泳道图。", "id": "business-flowchart-design", "description": "Create or reorganize layered business process flowcharts from workflow analyses, architecture documents, and current project behavior. Use when a user asks to draw, simplify, split, or maintain business flow diagrams; distinguish implemented paths from proposed designs.", "display": "Business Flowchart Design", "short": "Create readable, layered business flowcharts"}, {"name": "项目发布", "category": "项目发布", "icon": "layers", "tags": "发布 打包 项目发版", "brief": "选择要执行的发布步骤，协调复制、混淆、编译、加密和打包。", "input": "项目、客户和发布范围", "output": "发布步骤与产物清单", "example": "只列出本次发布需要确认的步骤，不执行任何操作。", "id": "project-release", "description": "确认 Python 项目本轮要执行的发布步骤，按选择调用项目复制、名称混淆、Cython 编译、共享库加密和打包子技能。适用于整套发布、跳过任意步骤、单步执行或直接打包已有目录。", "display": "", "short": ""}, {"name": "发布打包", "category": "项目发布", "icon": "box", "tags": "发布 打包 归档", "brief": "按客户清单整理交付目录，生成归档并检查完整性。", "input": "客户清单和待打包目录", "output": "交付包和检查结果", "example": "请列出打包已有目录前要确认的信息，先不打包。", "id": "release-package-project", "description": "按目标客户的文件清单和目录名称归档已准备好的发布目录，核对交付包内容及完整性。适用于单独打包或完整发布的最后一步。", "display": "", "short": ""}, {"name": "复制发布项目", "category": "项目发布", "icon": "box", "tags": "发布 复制", "brief": "按发布配置准备独立的项目副本。", "input": "源项目与发布配置", "output": "发布工作目录", "example": "请说明创建发布副本所需的配置，先不复制。", "id": "release-copy-project", "description": "将一个明确的项目源目录按发布版本的文件规则复制到独立的新目录，并运行实际项目测试。适用于单独准备发布副本或完整发布的第一步。", "display": "", "short": ""}, {"name": "混淆脚本名称", "category": "项目发布", "icon": "code", "tags": "发布 混淆", "brief": "在发布副本中调整脚本名并更新项目引用。", "input": "发布副本和保留项", "output": "混淆后的项目及检查结果", "example": "先列出需要保留的入口和引用，不修改文件。", "id": "release-obfuscate-names", "description": "混淆发布副本中的 Python 脚本和目录名称并更新引用，生成混淆副本并进行实际项目运行测试。", "display": "", "short": ""}, {"name": "编译共享库", "category": "项目发布", "icon": "code", "tags": "发布 Cython 编译", "brief": "把 Python 发布项目编译为 Linux 共享库，保留运行入口。", "input": "项目副本和编译环境", "output": "共享库和运行验证结果", "example": "请确认编译前要准备的环境，不执行编译。", "id": "release-compile-so", "description": "使用 Cython 把发布项目的 Python 模块编译成 Linux .so，保留运行所需入口和资源，并进行实际项目运行测试。", "display": "", "short": ""}, {"name": "加密共享库", "category": "项目发布", "icon": "box", "tags": "发布 加密", "brief": "使用 AxProtector 处理共享库并验证许可环境。", "input": "共享库目录与许可环境", "output": "加密产物与验证结果", "example": "列出许可环境核对项，暂不执行加密。", "id": "release-encrypt-so", "description": "使用 AxProtector 批量加密发布目录中的 .so，核对加密结果并使用许可证进行实际项目运行测试。", "display": "", "short": ""}, {"name": "PDF 图纸转 DXF", "category": "图纸处理", "icon": "doc", "tags": "PDF 转换图纸 CAD PDF转DXF", "brief": "把 AutoCAD 导出的矢量 PDF 重建为分层、可编辑的 DXF 图纸。", "input": "矢量 PDF、页码与比例信息", "output": "需复核的 DXF 图纸", "example": "请先判断第 1 页配筋图是否适合转换为可编辑 DXF。", "id": "cad-pdf-to-editable-dxf", "description": "将 AutoCAD 导出的矢量 PDF，尤其是梁配筋平面图，重建为可修改文字、可量取尺寸的分层 DXF。用于“PDF 转 CAD”“按 PDF 重绘编辑版”“提取 SHX 配筋标注并出图”等任务。通过 OpenCAD MCP 生成、质检并渲染实际 DXF。扫描件和仅有像素的图纸需另行识别。", "display": "配筋图 PDF 转可编辑 DXF", "short": "从矢量 PDF 还原轴网、文字和钢筋符号，用 OpenCAD MCP 生成并校验编辑版 DXF"}, {"name": "图纸分章数据", "category": "图纸处理", "icon": "doc", "tags": "图纸 OCR 数据集", "brief": "从 OCR 原文核对图纸分章结果并制作对照数据。", "input": "图纸 OCR 原文与分章结果", "output": "分章对照数据", "example": "请核对图纸分章边界，列出需要人工确认的部分。", "id": "drawing-chapter-datasets", "description": "为 design_instruction_review 项目制作或更新图纸分章对照数据，包括从 OCR 原文核对的 golden_chapters，以及从 source_first 校审运行导出的 current_chapters。适用于分章样本制作、实际分章导出和两者的对照。", "display": "", "short": ""}, {"name": "校审结果坐标修正", "category": "图纸处理", "icon": "doc", "tags": "图纸 校审 坐标 数据集", "brief": "核对校审问题位置，整理坐标对照数据。", "input": "图纸与校审结果", "output": "坐标数据及核对记录", "example": "请先检查校审结果的定位依据，标出有歧义的项。", "id": "review-coordinate-datasets", "description": "为 design_instruction_review 项目逐条核对和修正校审结果的图纸坐标，制作或更新 coordinate_golden_data 分图结果与坐标标注索引。适用于坐标框偏小、过大、错页、原文与框选范围不一致，以及根据已验证的定位回放结果同步标注数据。纯分章、修改定位算法或重新校审按各自任务处理。", "display": "校审结果坐标修正", "short": "按图纸和展示原文修正校审坐标，同步分图结果与标注索引"}, {"name": "交互式规划", "category": "Agent 编排", "icon": "chart", "tags": "需求 规划 制定计划", "brief": "通过访谈明确需求、权限、架构、风险和验收边界。", "input": "需求背景和约束", "output": "规划文档和验收用例", "example": "请开展规划访谈，先列出需要我确认的需求边界。", "id": "planning-layer-runtime", "description": "本项目的交互式规划层运行时。用于实现前需要加载 `.plan/` 启动上下文、开展规划访谈、创建 Planning Context，或创建、更新、审查和修复 `docs/计划安排` 下的开发规划文档，覆盖需求、范围、数据模型、权限模型、UI、架构、外部能力选型、测试设计、风险、P0/P1/P2 和验收边界。它可以定义 `11-测试方案与验收用例.md` 中按什么业务顺序证明什么、自动化等级和真实环境要求，但不能定义测试代码、命令、执行状态或实际测试结果。", "display": "规划层运行时", "short": "在实现前启动规划上下文与规划文档。"}, {"name": "长任务编排", "category": "Agent 编排", "icon": "layers", "tags": "任务拆解 拆分长任务 自动化", "brief": "根据已有规划组织分阶段开发、自动化验证和测试交接。", "input": "已确认的规划或实施清单", "output": "实现结果和自动化测试交接", "example": "根据已有实施清单检查依赖与验收条件，先报告阻塞项。", "id": "long-task-orchestrator", "description": "当 Codex 必须根据已有 planning handoff、落地清单或实现清单执行一个完整功能或模块，并且该功能或模块包含至少 4 个实现单元时使用。负责从开发开始到 ready_for_local_test，或在确认 testing/用户缺陷反馈后 patch 到 ready_for_local_retest：实现、重构、数据迁移、自动化测试代码编写、单元测试、业务自动化测试、vitest/jest/integration/api-test/playwright 等自动化执行、自动化结果记录，以及 Long Testing Handoff；不负责人工测试、真实设备测试、云端验证、最终验收或上线放行。", "display": "Long Task Orchestrator", "short": "Run dev, validation, and defect patches."}, {"name": "测试与验收", "category": "Agent 编排", "icon": "check", "tags": "测试 验收 真机", "brief": "接收自动化测试交接，安排人工、真机、云端和最终验收。", "input": "规划范围和自动化交接", "output": "测试顺序、验收记录与发布交接", "example": "请根据测试交接整理人工验收顺序，标明尚未验证的项目。", "id": "testing-layer-runtime", "description": "本项目本地 Skill，用于在 long-task-orchestrator 完成 ready_for_local_test 后管理测试生命周期：读取 planning 的测试范围与 long 的自动化测试交接，继承已通过自动化结果，规划测试顺序，指导人工/真实设备/云端/外部能力/最终验收，并在完整上线时整理发布/安全门禁移交材料。Use when Codex needs to manage phase testing, manual acceptance, real-device validation, server verification, external capability validation, final acceptance, test evidence/writeback, or release handoff. Do not use it to re-run long-owned vitest/jest/integration/api-test/playwright automation unless an allowed reuse exception applies.", "display": "Testing Layer Runtime", "short": "Manage test lifecycle after long handoff."}, {"name": "软链接安装技能", "category": "技能管理", "icon": "check", "tags": "软链接 技能安装", "brief": "显式指定已有 Codex 技能，核对目录后通过软链接安装。", "input": "技能源目录与目标目录", "output": "链接及路径核对结果", "example": "只说明检查软链接冲突的方法，不执行安装。", "id": "skill-link-install", "description": "用户显式调用时，将已有的 Codex 技能通过目录软链接安装到指定的 Windows 目录，支持单个技能和批量安装。", "display": "", "short": ""}, {"name": "同步技能到仓库", "category": "技能管理", "icon": "layers", "tags": "同步 技能 Codex", "brief": "显式指定本地技能后同步到 config 仓库并关联本地路径。", "input": "技能名、仓库位置", "output": "仓库副本与链接检查结果", "example": "只列出同步前要核对的文件，不修改任何路径。", "id": "skill-sync-to-config", "description": "Synchronize a selected local Codex skill into the config repository, validate it, and link the local skill path to the repository copy. Requires explicit user invocation and either the config repository root as the working directory or a local path supplied by the user.", "display": "", "short": ""}, {"name": "Python 离线依赖打包", "category": "研发工具", "icon": "box", "tags": "Python 内网 离线 依赖 wheel", "brief": "为离线机器按系统和 Python 版本准备依赖包。", "input": "目标系统、Python 版本和依赖清单", "output": "可离线安装的依赖集合", "example": "请列出为 Linux 离线环境准备依赖包所需的信息。", "id": "offline-python-wheelhouse", "description": "给离线/内网机器打包 Python 依赖的整套 wheel：按【目标机】的平台与 Python 版本解析依赖（包括 uvloop 这类靠平台 marker 才能装上的包），只下 cpXY+manylinux/win 轮子，校验后打成 zip，再在离线机用 --no-index 安装。Use when 离线安装, 内网部署, 不能联网装依赖, pip download 跨平台失败, wheels.zip, 目标机 glibc, air-gapped, offline pip install.", "display": "", "short": ""}, {"name": "Obsidian 开发日志", "category": "研发工具", "icon": "doc", "tags": "日志 笔记 归档", "brief": "整理中文开发日志，检查日期、索引和图片引用。", "input": "日志笔记和模板", "output": "按日期整理的日志与引用检查结果", "example": "请检查日志日期和图片引用，先列出问题。", "id": "obsidian-dev-log", "description": "整理 Obsidian 中的中文开发日志，尤其是筑峻日志。用于按现有开发日志模板排版、统一历史条目标题、合并日记与模块记录、按年月归档、维护日志索引与相关图片。仅在处理开发笔记及其附件时使用，排除应用运行日志分析和无关的全库清理。", "display": "Obsidian 开发日志整理", "short": "按现有模板整理开发日志，按月归档并校验任务、索引和图片引用"}, {"name": "本地项目校审", "category": "图纸处理", "icon": "check", "tags": "图纸 校审 本地", "brief": "显式指定项目数据后运行本地校审流程。", "input": "明确指定的项目数据", "output": "本地校审输出", "example": "只检查项目数据准备要求，暂不运行校审。", "id": "local-project-review-run", "description": "Only when explicitly invoked as $local-project-review-run, run this repository's local_review.py on project data identified by absolute or relative paths, including batches selected from a parent directory.", "display": "Local Project Review Run", "short": "Run local_review.py on explicitly addressed project data"}, {"name": "TaskQueue 项目下载", "category": "研发工具", "icon": "box", "tags": "TaskQueue 下载 项目", "brief": "根据明确请求下载指定 TaskQueue 项目文件。", "input": "项目标识与目标目录", "output": "下载的项目文件", "example": "只列出下载指定项目需要的信息，不发起下载。", "id": "taskqueue-project-download", "description": "Download TaskQueue project files only when the user explicitly invokes this skill or directly asks to use this skill. Do not invoke implicitly for ordinary download requests.", "display": "TaskQueue 项目文件下载", "short": "确认项目、环境和目录后下载项目文件"}, {"name": "重新导出校审结果", "category": "图纸处理", "icon": "doc", "tags": "校审 重新导出 预检", "brief": "从已有校审数据重新生成本地结果并回读核验。", "input": "项目和批次、展示模式", "output": "预检报告或本地校审结果", "example": "仅预检指定项目的校审结果能否重新导出，不改动文件。", "id": "republish-check-results", "description": "用户要求单独重新导出、重新生成或预检一个或多个指定项目的 outputs/check_results 时使用。基于已有模块四批次做本地交付和工作台回读，支持指定历史批次、开发或生产展示模式。需要重跑校审、修改判定或上传时不适用。", "display": "重新导出校审结果", "short": "从已有模块四数据重新生成指定项目的本地校审结果并回读核验"}]</script>
+<script>"use strict";
+const paths = {
+    grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    code: 'm7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
+    git: 'M2 12h5m10 0h5m-5 0a5 5 0 1 1-10 0 5 5 0 0 1 10 0',
+    flow: 'M8 2h8v5H8zM2 16h8v6H2zM14 16h8v6h-8zM12 7v5m-6 4v-4h12v4',
+    chart: 'm12 2 6 5-6 5-6-5zM12 12v3M3 18v-3h18v3M1 18h5v4H1zM18 18h5v4h-5z',
+    box: 'm12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5m-10 5v10M7 4.5l10 5V14',
+    doc: 'M5 2h9l5 5v15H5zM14 2v6h5M8 13h8M8 17h5',
+    layers: 'm2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+    check: 'M20 11a9 9 0 1 1-9-9m-4 8 4 4 10-11',
+    star: 'm12 2 3.1 6.4 7 1-5 5 1.1 7-6.2-3.3-6.2 3.3 1.1-7-5-5 7-1Z',
+    next: 'm9 5 7 7-7 7', close: 'm6 6 12 12M18 6 6 18', copy: 'M8 8h13v13H8zM4 16H3V3h13v1',
+    compare: 'M3 4h7v16H3zM14 4h7v16h-7z', back: 'm10 5-7 7 7 7m-7-7h18', arrow: 'm14 5 7 7-7 7M3 12h18'
+};
+paths.tune = 'M3 7h5m4 0h9M3 17h9m4 0h5M8 4h4v6H8zM12 14h4v6h-4z';
+paths.symlink = 'M9 15l6-6m-4-2 3-3a4.3 4.3 0 0 1 6 6l-3 3m-4 4-3 3a4.3 4.3 0 0 1-6-6l3-3';
+paths.not_installed = 'M7 12h10M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0';
+paths.unknown = 'M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3h.01M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0';
+paths.installed = 'm7 12 3 3 7-7M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0';
+paths.tick = 'm4 12 5 5L20 6';
+paths.minus = 'M4 12h16';
+const clients = {
+    codex: "Codex", "claude-code": "Claude Code", "deepseek-harness": "DeepSeek Harness",
+    opencode: "OpenCode", agy: "agy"
+};
+const labels = {
+    unknown: "未核对", symlink: "软链接", copy: "文件副本",
+    installed: "已安装（方式不明）", not_installed: "未安装"
+};
+const ids = Object.keys(clients);
+const states = Object.keys(labels);
+const fileLimit = 1024 * 1024;
+function blank() {
+    const agents = {};
+    for (const id of ids)
+        agents[id] = Object.create(null);
+    return { version: 1, device: "", agents };
+}
+function object(value) {
+    return typeof value === "object" && !!value && !Array.isArray(value);
+}
+function parseConfig(raw) {
+    const source = JSON.parse(raw.replace(/^\uFEFF/, ""));
+    const config = blank();
+    if (!object(source) || source.version !== 1 || typeof source.device !== "string"
+        || source.device.length > 30 || /[\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(source.device)
+        || !object(source.agents) || Object.keys(source).some(k => !Object.hasOwn(config, k))) {
+        throw Error("请检查配置版本、设备别名和字段。");
+    }
+    config.device = source.device.trim();
+    for (const [agent, entries] of Object.entries(source.agents)) {
+        if (!Object.hasOwn(clients, agent) || !object(entries))
+            throw Error("智能体或记录格式无效。");
+        for (const [name, value] of Object.entries(entries)) {
+            if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(name)
+                || typeof value !== "string" || !Object.hasOwn(labels, value)) {
+                throw Error("技能标识或安装状态无效。");
+            }
+            if (value !== "unknown")
+                config.agents[agent][name] = value;
+        }
+    }
+    // 为当前目录的全部记录预留空间，避免接近上限的紧凑 JSON 重新导出后无法导入。
+    const reserve = skills.reduce((sum, s) => sum + (s.id.length + 30) * ids.length, 256);
+    if (new Blob([JSON.stringify(config, null, 2)]).size + reserve > fileLimit) {
+        throw Error("展开后超过配置容量，请减少目录外记录。");
+    }
+    return config;
+}
+const profiles = [blank()];
+const changed = new Set();
+let current = profiles[0];
+// Only a pristine server snapshot may be replaced, even after an export.
+const edited = new WeakSet();
+let registered;
+function markEdited() {
+    if (registered === current)
+        registered = undefined;
+    edited.add(current);
+    changed.add(current);
+}
+function stateOf(skill, agent) {
+    return current.agents[agent][skill.id] ?? "unknown";
+}
+function kind(state) {
+    return state === "not_installed" ? "no" : state === "unknown" ? "unknown" : "ok";
+}
+function record(skill, agent, state) {
+    const items = current.agents[agent];
+    if (state === "unknown")
+        delete items[skill.id];
+    else
+        items[skill.id] = state;
+    markEdited();
+}
+function serialize(template) {
+    return JSON.stringify(template ? blank() : current, null, 2) + "\n";
+}
+function el(selector) {
+    const node = document.querySelector(selector);
+    if (!node)
+        throw Error(selector);
+    return node;
+}
+const select = (id) => el("#" + id);
+const button = (id) => el("#" + id);
+const input = (id) => el("#" + id);
+const skills = JSON.parse(el("#catalog").textContent);
+const byId = new Map(skills.map(s => [s.id, s]));
+const flows = ["html-flowchart", "business-flowchart-design"];
+const compareEnabled = flows.every(id => byId.has(id));
+const q = input("q"), agent = select("agent"), installed = select("installed");
+const category = select("category"), tag = select("tag");
+const details = el("dialog");
+const stack = [];
+const storageKey = "config.skills-panel.favorites.v1";
+const stars = new Set();
+let only = false, persistent = true;
+function escapeText(text) {
+    return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+}
+function icon(key) {
+    return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+        stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
+}
+function tile(s) {
+    const colors = [["#087764", "#def5ed"], ["#3860b1", "#e7efff"], ["#6d50b2", "#f0eaff"], ["#a15b16", "#fdf0de"]];
+    const [a, b] = colors[skills.indexOf(s) % colors.length];
+    return `<div class="tile" style="--ico:${a};--wash:${b}">${icon(s.icon)}</div>`;
+}
+function star(s) {
+    const on = stars.has(s.id);
+    return `<button class="fav" data-star="${s.id}" aria-pressed="${on}" aria-label="${on ? "取消收藏" : "收藏"}${escapeText(s.name)}">${icon("star")}</button>`;
+}
+function toggleFavorite(id) {
+    if (stars.has(id))
+        stars.delete(id);
+    else
+        stars.add(id);
+    try {
+        localStorage.setItem(storageKey, JSON.stringify([...stars]));
+    }
+    catch {
+        persistent = false;
+    }
+    render();
+    if (details.open) {
+        const b = el("dialog .fav");
+        b.outerHTML = star(byId.get(id));
+        el("dialog .fav").focus();
+    }
+    else
+        document.querySelector(`article [data-star="${id}"]`)?.focus({ preventScroll: true });
+}
+function normalize(text) {
+    return text.toLowerCase().replace(/[\s_\-，。？?、！“”]/g, "").replace(/^(?:请|帮我|我要|我想|想要|一下)+/, "");
+}
+function score(s, query) {
+    const term = normalize(query);
+    if (!term)
+        return 1;
+    const names = [s.id, s.name, s.display].map(normalize);
+    if (names.includes(term))
+        return 100;
+    if (names.some(n => n.includes(term)))
+        return 90;
+    if ([s.tags, s.category, s.brief, s.short].some(t => normalize(t).includes(term)))
+        return 75;
+    if (normalize(s.description).includes(term))
+        return 45;
+    if (term.includes("流程图") && flows.includes(s.id))
+        return 30;
+    return 0;
+}
+function chart(s) {
+    return '<div class="chart">' + ids.map(id => {
+        const v = stateOf(s, id);
+        const action = v === "unknown" || settings.open ? "编辑记录" : "生成提示词";
+        return `<button class="slot ${kind(v)} ${agent.value === id ? "mark" : ""}" data-cell="${s.id}" data-id="${id}"
+            aria-label="${escapeText(s.name)} ${clients[id]} ${labels[v]}，${action}" title="${clients[id]} · ${labels[v]} · ${action}">
+            <span class="client">${clients[id].replace("DeepSeek Harness", "DeepSeek<br>Harness")}</span>
+            <span class="plate">${icon(v)}${v === "installed" ? "方式不明" : labels[v]}</span></button>`;
+    }).join("") + "</div>";
+}
+function count(s) {
+    return ids.filter(id => kind(stateOf(s, id)) === "ok").length;
+}
+function view(s, text) {
+    return `<button class="link open" data-view="${s.id}">${escapeText(text)}${icon("next")}</button>`;
+}
+function compare(s) {
+    return compareEnabled && flows.includes(s.id) ? '<button class="link" data-compare>对比流程图</button>' : "";
+}
+function card(s) {
+    return `<article><div class="top">${tile(s)}<div class="grow">
+        <h3><button data-view="${s.id}">${escapeText(s.name)}</button></h3>
+        <div class="id">${s.id}</div></div>${star(s)}</div>
+        <p>${escapeText(s.brief)}</p>${chart(s)}
+        <div class="bottom"><span class="total">已安装 <b>${count(s)} / 5</b></span>
+        <span class="tag">${escapeText(s.category)}</span><div class="grow"></div>
+        ${compare(s)}${view(s, "查看详情")}</div></article>`;
+}
+function matches(s) {
+    const scope = agent.value ? [agent.value] : ids;
+    return (!only || stars.has(s.id)) && (!category.value || category.value === s.category)
+        && (!tag.value || s.tags.split(" ").includes(tag.value))
+        && (!installed.value || scope.some(id => {
+            const v = stateOf(s, id);
+            return v === installed.value || kind(v) === installed.value;
+        }));
+}
+function render() {
+    const list = skills.filter(matches).map(s => ({ s, rank: score(s, q.value) }))
+        .filter(item => item.rank).sort((a, b) => b.rank - a.rank);
+    const filters = [category.value, tag.value].filter(Boolean).length;
+    button("clear").hidden = !q.value;
+    el("#slash").hidden = !!q.value;
+    button("stars").classList.toggle("on", only);
+    button("stars").setAttribute("aria-pressed", String(only));
+    button("more").innerHTML = icon("tune") + "筛选" + (filters ? " " + filters : "");
+    button("more").classList.toggle("on", !!filters || !el("#advanced").hidden);
+    button("clearAll").hidden = !(filters || only || q.value || installed.value || agent.value);
+    el("#title").textContent = `共 ${list.length} 项`;
+    el("#context").textContent = [category.value, tag.value, agent.value ? clients[agent.value] :
+            installed.value ? "任一智能体" : "", installed.value ? installed.selectedOptions[0].text : ""].filter(Boolean).join(" · ");
+    const summary = agent.value ? ["ok", "no", "unknown"].map((state, i) => {
+        const total = skills.filter(s => kind(stateOf(s, agent.value)) === state).length;
+        return ["已安装", "未安装", "未核对"][i] + " " + total;
+    }).join(" / ") : "点击未核对填写记录，点击已核对状态生成提示词";
+    el("#summary").textContent = (changed.has(current) ? "记录已修改，请导出 · " : "")
+        + (agent.value ? "全目录 · " : "") + summary;
+    document.querySelectorAll(".quick button").forEach(b => b.classList.toggle("on", q.value === b.textContent));
+    el("#notice").textContent = persistent ? "" : "收藏仅在本次页面中有效。";
+    el("#results").innerHTML = list.map(item => card(item.s)).join("") ||
+        `<div class="empty"><h2>${only && !stars.size ? "还没有收藏" : "没有找到匹配的技能"}</h2>
+        <button class="action" id="recover">清空筛选，查看全部</button></div>`;
+}
+function reset(text = "") {
+    only = false;
+    q.value = text;
+    agent.value = installed.value = category.value = tag.value = "";
+    render();
+}
+function comparison() {
+    const [tech, biz] = flows.map(id => byId.get(id));
+    const rows = [
+        ["读者", "开发、测试人员", "业务、运营人员"],
+        ["问题", "验证码过期后接口如何重试？", "账号锁定后由谁审核解锁？"],
+        ["输入", escapeText(tech.input), escapeText(biz.input)],
+        ["输出", escapeText(tech.output), escapeText(biz.output)],
+        ["侧重", "调用顺序、异常分支", "角色职责、交接条件"],
+        ["详情", view(tech, tech.name), view(biz, biz.name)]
+    ];
+    return `<p>以登录为例，先确定读者想弄清哪件事。</p>
+        <table><tr><th>比较项</th><th>技术流程图</th><th>业务流程图</th></tr>
+        ${rows.map(([title, a, b]) => `<tr><th>${title}</th><td>${a}</td><td>${b}</td></tr>`).join("")}</table>`;
+}
+function information(s) {
+    const related = skills.filter(other => other !== s && other.category === s.category);
+    return `<span class="tag">${escapeText(s.category)}</span> ${escapeText(s.tags)}
+        <h3>何时选它</h3><p>${escapeText(s.brief)}</p>
+        <div class="pair"><b>输入</b><span>${escapeText(s.input)}</span></div>
+        <div class="pair"><b>输出</b><span>${escapeText(s.output)}</span></div>
+        <h3>${escapeText(current.device || "当前设备")} · 已安装 ${count(s)} / 5</h3>${chart(s)}
+        <div class="sample"><div class="row"><b class="grow">调用示例</b>
+        <button class="action" id="copy">${icon("copy")}复制示例</button></div>
+        <textarea readonly aria-label="调用示例" rows="3"></textarea><p class="feedback" role="status"></p>
+        <p class="hint">仅复制文本。使用前请核对智能体的调用语法、安装情况和权限。</p></div>
+        <div class="related">关联技能 ${related.map(other => view(other, other.name)).join(" ")} ${compare(s)}</div>
+        <h3>原始说明</h3><p>${escapeText(s.description)}</p>
+        <small>Agent/skills/${s.id}/SKILL.md</small>`;
+}
+function show(id, push = true) {
+    if (!details.open)
+        stack.length = 0;
+    if (push)
+        stack.push(id);
+    const s = byId.get(id);
+    details.classList.toggle("wide", !s);
+    details.innerHTML = `<div class="row head">
+        ${stack.length > 1 ? `<button id="back" class="close" aria-label="返回">${icon("back")}</button>` : ""}
+        ${s ? tile(s) : ""}<div class="grow"><h2 id="heading">${s ? escapeText(s.name) : "流程图怎么选？"}</h2>
+        <div class="id">${s?.id ?? ""}</div></div>${s ? star(s) : ""}
+        <button class="close" aria-label="关闭" id="close">${icon("close")}</button></div>
+        <div class="body">${s ? information(s) : comparison()}</div>`;
+    if (s)
+        el("dialog textarea").value = "$" + s.id + " " + s.example;
+    if (!details.open)
+        details.showModal();
+    details.scrollTop = 0;
+    button("close").focus({ preventScroll: true });
+}
+async function copyText(field, feedback) {
+    const text = field.value;
+    try {
+        await navigator.clipboard.writeText(text);
+    }
+    catch {
+        if (!field.isConnected || !field.closest("dialog[open]") || field.value !== text)
+            return;
+        field.focus();
+        field.select();
+        feedback.textContent = "已选中，请按 Ctrl+C、⌘C 或长按复制。";
+        try {
+            if (!document.execCommand("copy"))
+                return;
+        }
+        catch {
+            return;
+        }
+    }
+    if (field.value === text)
+        feedback.textContent = "已复制到剪贴板。";
+}
+const batch = el("#batch");
+const bq = input("bq"), bc = select("bc"), how = select("how"), method = select("whichMethod");
+const grid = el("#pickgrid"), promptText = el("#promptText");
+const pairs = skills.flatMap(skill => ids.map(agent => ({ skill, agent })));
+const selections = { install: new Set(), remove: new Set() };
+let operation = "install";
+let reviewing = false;
+let groups = [];
+let visible = [];
+const chosen = () => selections[operation];
+const install = () => operation === "install";
+const action = () => install() ? "安装" : "卸载";
+const value = (p) => stateOf(p.skill, p.agent);
+function eligible(p) {
+    return install() ? value(p) === "not_installed" : kind(value(p)) === "ok";
+}
+function check(mark) {
+    return `<span class="markBox" aria-hidden="true">${mark ? icon(mark === "partial" ? "minus" : "tick") : ""}</span>`;
+}
+function group(list, name, title, cls) {
+    const count = list.filter(p => chosen().has(p)).length;
+    const mark = count === 0 ? "" : count === list.length ? "picked" : "partial";
+    return `<button class="${cls} ${mark}" data-group="${groups.push(list) - 1}"
+        aria-label="${escapeText(title)}，可选 ${list.length} 项" aria-pressed="${mark === "partial" ? "mixed" : !!mark}"
+        ${list.length ? "" : "disabled"}>${check(mark)}${name}</button>`;
+}
+function cell(p) {
+    const state = value(p), yes = chosen().has(p), can = visible.includes(p);
+    return `<button class="pickCell ${yes ? "picked" : ""}" data-pair="${pairs.indexOf(p)}"
+        aria-pressed="${yes}" aria-label="${escapeText(p.skill.name)} ${clients[p.agent]} ${labels[state]}"
+        ${can ? "" : "disabled"}><small>${clients[p.agent].replace("DeepSeek Harness", "DeepSeek<br>Harness")}</small>
+        <span class="val">${can || yes ? check(yes ? "picked" : "") : icon(state)}${state === "installed" ? "方式不明" : labels[state]}</span></button>`;
+}
+function drawGrid() {
+    groups = [];
+    const list = skills.filter(s => score(s, bq.value));
+    visible = pairs.filter(p => list.includes(p.skill) && eligible(p) && (!bc.value || p.agent === bc.value)
+        && (install() || !method.value || method.value === value(p)));
+    const all = visible.length && visible.every(p => chosen().has(p));
+    button("pickall").disabled = !visible.length;
+    button("pickall").textContent = all ? "取消当前全选" : `全选可选项 (${visible.length})`;
+    const head = ids.map(id => group(visible.filter(p => p.agent === id), clients[id], clients[id], "colName"));
+    grid.innerHTML = list.length ? `<div class="pickRow pickHead"><b>技能名称</b>${head.join("")}</div>` +
+        list.map(s => {
+            const title = `<div><b>${escapeText(s.name)}</b><small>${s.id}</small></div>`;
+            const row = group(visible.filter(p => p.skill === s), title, s.name, "rowName");
+            return `<div class="pickRow">${row}${pairs.filter(p => p.skill === s).map(cell).join("")}</div>`;
+        }).join("") : '<p class="pickEmpty">没有找到技能，请换个关键词。</p>';
+}
+function makePrompt() {
+    const lines = [
+        `请先在当前设备只读核实以下 ${chosen().size} 项技能的${action()}计划，列出真实路径、依赖、方式和影响范围，等我逐项确认后再操作。`,
+        install() ? `安装方式为${labels[how.value]}。从本机 config 仓库 Agent/skills/<技能标识>/ 核对 SKILL.md。目标已存在时禁止覆盖，不支持所选方式时停止。`
+            : "软链接只解除目标链接，禁止沿链接删除源目录。文件副本只移除已确认归属且无本地修改的副本。方式不明时先停止并向我确认。"
+    ];
+    for (const id of ids) {
+        const tasks = [...chosen()].filter(p => p.agent === id);
+        if (tasks.length)
+            lines.push("", clients[id], ...tasks.map(p => `- ${p.skill.id}（记录为${labels[value(p)]}）`));
+    }
+    lines.push("", "仅处理列出的组合。记录未经自动检测，路径不明、共享目录、同名冲突或实际状态不符时跳过并向我确认。", "保持源仓库、其他技能和其他智能体不变，不修改同步或自动化配置，不提交 Git。操作后逐项验证并报告结果。");
+    return lines.join("\n");
+}
+function drawBatch() {
+    const n = chosen().size;
+    if (!n)
+        reviewing = false;
+    batch.classList.toggle("removing", !install());
+    el("#btitle").textContent = (reviewing ? "核对" + action() + "清单" : "批量管理") + " · " + (current.device || "未命名设备");
+    el("#methodLabel").hidden = !install();
+    el("#removeLabel").hidden = install();
+    el("#choose").hidden = reviewing;
+    el("#review").hidden = !reviewing;
+    button("preview").hidden = reviewing;
+    button("copybatch").hidden = !reviewing;
+    button("preview").disabled = button("clearbatch").disabled = !n;
+    batch.querySelectorAll("[data-op]").forEach(b => {
+        b.setAttribute("aria-pressed", String(b.dataset.op === operation));
+    });
+    el("#btips").textContent = install() ? "仅可选已确认未安装项。请在矩阵中核对未知状态。" : "仅可选已安装项。请先核对实际安装方式。";
+    el("#bstatus").textContent = reviewing ? "请核对全部项目。仅复制提示词，不执行操作。" : "可按技能、智能体或单格选择，未核对不可选。";
+    promptText.value = "";
+    if (reviewing) {
+        el("#methodText").textContent = install() ? "安装 · " + labels[how.value] : "卸载 · 逐项核实";
+        el("#chosenList").innerHTML = [...chosen()].map(p => `<div class="chosenRow">
+            <div class="grow"><b>${escapeText(p.skill.name)}</b><span class="id">${p.skill.id}</span></div>
+            <span>${clients[p.agent]}</span><span>${labels[install() ? how.value : value(p)]}</span>
+            <button data-drop="${pairs.indexOf(p)}" aria-label="移除 ${escapeText(p.skill.name)} ${clients[p.agent]}">${icon("close")}</button></div>`).join("");
+        promptText.value = makePrompt();
+    }
+    else
+        drawGrid();
+    const hidden = [...chosen()].filter(p => !visible.includes(p)).length;
+    el("#tally").textContent = `已选 ${n} 项` + (hidden && !reviewing ? `（含筛选外 ${hidden} 项）` : "");
+}
+function launchBatch(skill, id) {
+    selections.install.clear();
+    selections.remove.clear();
+    operation = "install";
+    reviewing = false;
+    bq.value = method.value = "";
+    bc.value = id ? "" : agent.value;
+    const pair = pairs.find(p => p.skill === skill && p.agent === id);
+    if (pair) {
+        operation = kind(value(pair)) === "ok" ? "remove" : "install";
+        if (eligible(pair))
+            chosen().add(pair);
+    }
+    drawBatch();
+    batch.showModal();
+    grid.scrollTop = 0;
+    if (pair)
+        el(`[data-pair="${pairs.indexOf(pair)}"]`).focus();
+}
+function togglePairs(list) {
+    const remove = list.every(p => chosen().has(p));
+    for (const pair of list) {
+        if (remove)
+            chosen().delete(pair);
+        else if (visible.includes(pair))
+            chosen().add(pair);
+    }
+}
+function setupBatch() {
+    for (const id of ids)
+        bc.add(new Option(clients[id], id));
+    bq.oninput = bc.onchange = how.onchange = () => { drawBatch(); grid.scrollTop = 0; };
+    method.onchange = () => {
+        for (const p of selections.remove)
+            if (method.value && method.value !== value(p))
+                selections.remove.delete(p);
+        drawBatch();
+    };
+    button("copybatch").innerHTML = icon("copy") + "复制提示词";
+    batch.onclick = event => {
+        const b = event.target.closest("button");
+        if (!b || b.disabled)
+            return;
+        const { op, pair, group, drop } = b.dataset;
+        if (op)
+            operation = op;
+        if (pair)
+            togglePairs([pairs[+pair]]);
+        if (group)
+            togglePairs(groups[+group]);
+        if (drop)
+            chosen().delete(pairs[+drop]);
+        switch (b.id) {
+            case "bclose":
+                batch.close();
+                return;
+            case "pickall":
+                togglePairs(visible);
+                break;
+            case "clearbatch":
+                chosen().clear();
+                break;
+            case "preview":
+                reviewing = true;
+                el("#review").scrollTop = 0;
+                break;
+            case "bback":
+                reviewing = false;
+                break;
+            case "copybatch":
+                if (reviewing)
+                    void copyText(promptText, el("#bstatus"));
+                return;
+        }
+        drawBatch();
+        if (pair)
+            el(`[data-pair="${pair}"]`).focus({ preventScroll: true });
+        if (group)
+            el(`[data-group="${group}"]`).focus({ preventScroll: true });
+        if (b.id === "preview")
+            button("bback").focus();
+    };
+}
+const settings = el("#settings"), editor = el("#editor");
+const device = select("device"), profile = select("profile"), alias = input("alias"), picker = input("picker");
+const report = el("#report"), which = select("which");
+const matrix = el(".scroll");
+let editing;
+function syncProfiles() {
+    for (const dropdown of [device, profile]) {
+        dropdown.replaceChildren();
+        profiles.forEach((f, i) => dropdown.add(new Option(`${i + 1} · ${f === registered ? "登记 · " : ""}${f.device || "未命名设备"}${changed.has(f) ? " *" : ""}`, String(i))));
+        dropdown.selectedIndex = profiles.indexOf(current);
+    }
+}
+function previewConfig() {
+    el("#peek textarea").value = serialize(!!which.selectedIndex);
+}
+function message(text = "", warning = false) {
+    report.classList.toggle("warn", warning);
+    report.textContent = text || (changed.has(current) ? "记录已修改。离开前请导出当前配置。" :
+        current === registered ? "服务端登记快照，修改只影响本页。" : "手动配置，空白表示未核对。");
+}
+function stateSelect(s, id) {
+    const v = stateOf(s, id);
+    return `<select class="${kind(v)}" data-skill="${s.id}" data-client="${id}"
+        aria-label="${escapeText(s.name)} ${clients[id]}">${states.map(state => `<option value="${state}" ${state === v ? "selected" : ""}>${labels[state]}</option>`).join("")}</select>`;
+}
+function drawMatrix() {
+    alias.value = current.device;
+    matrix.innerHTML = `<table><thead><tr><th>技能 / 安装方式</th>
+        ${ids.map(id => `<th>${clients[id]}</th>`).join("")}</tr></thead><tbody>
+        ${skills.map(s => `<tr><td>${escapeText(s.name)}<div class="id">${s.id}</div></td>
+            ${ids.map(id => `<td>${stateSelect(s, id)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    drawMobile();
+    previewConfig();
+    message();
+}
+function drawMobile() {
+    el(".miniMatrix").innerHTML = skills.map(s => `<section class="matrixLine">
+        <div class="mhead"><strong>${escapeText(s.name)}</strong><button class="link" data-cell="${s.id}">编辑记录</button></div>
+        ${chart(s)}</section>`).join("");
+}
+function refresh() {
+    syncProfiles();
+    render();
+    if (settings.open) {
+        previewConfig();
+        message();
+    }
+    if (details.open)
+        show(stack.at(-1), false);
+}
+function switchProfile(config) {
+    current = config;
+    refresh();
+    if (settings.open)
+        drawMatrix();
+}
+function addProfile(config) {
+    profiles.push(config);
+    switchProfile(config);
+}
+function edit(s, focus) {
+    editing = s;
+    el("#editTitle").textContent = s.name + " · " + (current.device || "当前设备");
+    el("#editRows").innerHTML = ids.map(id => `<label class="editLine ${focus === id ? "current" : ""}">
+        ${clients[id]}${stateSelect(s, id)}</label>`).join("");
+    editor.showModal();
+    if (focus)
+        el(`#editor [data-client="${focus}"]`).focus();
+}
+function download(template) {
+    const link = document.createElement("a");
+    link.download = template ? "skills.example.json" : "skills.local.json";
+    link.href = URL.createObjectURL(new Blob([serialize(template)], { type: "application/json" }));
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    which.selectedIndex = template ? 1 : 0;
+    previewConfig();
+    if (!template) {
+        changed.delete(current);
+        syncProfiles();
+        render();
+    }
+    message("已请求下载 " + link.download + "。请核对下载结果，也可展开下方 JSON 手动保存。");
+}
+function setupConfig() {
+    button("manage").onclick = () => {
+        settings.showModal();
+        drawMatrix();
+        settings.scrollTop = 0;
+    };
+    button("quit").onclick = () => settings.close();
+    button("cancelEdit").onclick = button("cancel").onclick = () => editor.close();
+    button("blank").onclick = () => { addProfile(blank()); alias.focus(); };
+    button("template").onclick = () => download(true);
+    button("export").onclick = () => download(false);
+    button("import").onclick = () => picker.click();
+    which.onchange = previewConfig;
+    for (const dropdown of [device, profile])
+        dropdown.onchange = () => switchProfile(profiles[dropdown.selectedIndex]);
+    alias.oninput = () => {
+        current.device = alias.value.replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g, "").trim();
+        markEdited();
+        refresh();
+    };
+    picker.onchange = async () => {
+        const file = picker.files?.[0];
+        if (!file)
+            return;
+        picker.value = "";
+        let imported;
+        try {
+            if (file.size > fileLimit)
+                throw Error("文件超过 1 MB。");
+            imported = parseConfig(await file.text());
+        }
+        catch (error) {
+            message("导入失败，原记录已保留。" + (error instanceof SyntaxError ? "请检查 JSON 格式。" :
+                error instanceof Error ? error.message : "请检查文件。"), true);
+            return;
+        }
+        if (!settings.open || editor.open || batch.open)
+            return;
+        addProfile(imported);
+        message("已作为独立设备载入。目录外记录也会随当前配置导出。");
+    };
+    matrix.onchange = event => {
+        const field = event.target;
+        record(byId.get(field.dataset.skill), field.dataset.client, field.value);
+        field.className = kind(field.value);
+        refresh();
+        drawMobile();
+    };
+    editor.onchange = event => {
+        const field = event.target;
+        field.className = kind(field.value);
+    };
+    button("apply").onclick = () => {
+        for (const field of editor.querySelectorAll("select")) {
+            record(editing, field.dataset.client, field.value);
+        }
+        editor.close();
+        refresh();
+        if (settings.open)
+            drawMatrix();
+    };
+    syncProfiles();
+}
+function setupDirectory() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        if (Array.isArray(saved))
+            for (const id of saved)
+                if (byId.has(id))
+                    stars.add(id);
+    }
+    catch {
+        persistent = false;
+    }
+    for (const id of ids)
+        agent.add(new Option(clients[id], id));
+    category.add(new Option("不限分类", ""));
+    for (const name of new Set(skills.map(s => s.category)))
+        category.add(new Option(name, name));
+    for (const t of new Set(skills.flatMap(s => s.tags.split(" "))))
+        if (t)
+            tag.add(new Option(t, t));
+    q.oninput = agent.onchange = installed.onchange = category.onchange = tag.onchange = render;
+    button("stars").innerHTML = icon("star") + "只看收藏";
+    button("stars").onclick = () => { only = !only; render(); };
+    button("startBatch").innerHTML = icon("check") + "批量管理";
+    button("startBatch").onclick = () => launchBatch();
+    button("more").onclick = () => {
+        const panel = el("#advanced");
+        panel.hidden = !panel.hidden;
+        button("more").setAttribute("aria-expanded", String(!panel.hidden));
+        render();
+    };
+    button("clear").onclick = () => { q.value = ""; render(); q.focus(); };
+    button("reset").onclick = () => reset(q.value);
+    document.onkeydown = e => {
+        if (document.querySelector("dialog[open]"))
+            return;
+        if (e.key === "/" && e.target !== q && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            q.focus();
+            q.select();
+        }
+        if (e.key === "Escape" && e.target === q)
+            button("clear").click();
+    };
+    document.onclick = event => {
+        const b = event.target.closest("button");
+        if (!b || batch.contains(b))
+            return;
+        const { cell, id, view, compare, star } = b.dataset;
+        if (cell) {
+            const s = byId.get(cell);
+            if (settings.open || !id || stateOf(s, id) === "unknown")
+                edit(s, id);
+            else
+                launchBatch(s, id);
+        }
+        if (view)
+            show(view);
+        if (compare !== undefined)
+            show("");
+        if (star)
+            toggleFavorite(star);
+        if (b.closest(".quick"))
+            reset(b.textContent);
+        switch (b.id) {
+            case "close":
+                details.close();
+                break;
+            case "back":
+                stack.pop();
+                show(stack.at(-1), false);
+                break;
+            case "copy":
+                void copyText(el("dialog textarea"), el(".feedback"));
+                break;
+            case "recover":
+            case "clearAll":
+                reset();
+                q.focus();
+                break;
+        }
+    };
+    render();
+}
+for (const id of ["clear", "quit", "cancelEdit", "bclose"])
+    button(id).innerHTML = icon("close");
+setupConfig();
+setupDirectory();
+setupBatch();
+function setupRegistration() {
+    if (location.protocol !== "http:" || location.hostname !== "127.0.0.1"
+        || !document.body.hasAttribute("data-registration"))
+        return;
+    const reload = button("reload"), status = el("#loadStatus");
+    el("#registration").hidden = false;
+    // The initial empty profile can be reused until the first manual edit.
+    const initial = current;
+    let first = true;
+    async function load() {
+        reload.disabled = true;
+        status.textContent = "正在读取服务端登记…";
+        status.classList.remove("warn");
+        try {
+            const response = await fetch("/api/profile", {
+                mode: "same-origin", redirect: "error", cache: "no-store", headers: { "X-Skills-Panel": "1" }
+            });
+            const raw = await response.text();
+            if (!response.ok)
+                throw Error(JSON.parse(raw));
+            const data = parseConfig(raw);
+            if (document.querySelector("dialog[open]")) {
+                status.textContent = "当前操作已保留，关闭对话框后请刷新登记。";
+                return;
+            }
+            const previous = first && !edited.has(initial) ? initial : registered;
+            first = false;
+            const active = current === previous;
+            if (previous)
+                profiles[profiles.indexOf(previous)] = data;
+            else
+                profiles.push(data);
+            registered = data;
+            if (active)
+                switchProfile(data);
+            else
+                syncProfiles();
+            const number = profiles.indexOf(data) + 1;
+            status.textContent = active ? "已读取服务端登记，仅供核对。修改只在本页生效。" :
+                `当前配置已保留。请切换到第 ${number} 项查看最新登记。`;
+        }
+        catch (error) {
+            status.classList.add("warn");
+            status.textContent = "登记未更新，保留原记录。" + (error instanceof Error && !(error instanceof TypeError)
+                && !(error instanceof SyntaxError) ? error.message : "请检查服务，或从矩阵手动导入。");
+        }
+        finally {
+            reload.disabled = false;
+        }
+    }
+    reload.onclick = load;
+    void load();
+}
+setupRegistration();
+</script>
+</body></html>

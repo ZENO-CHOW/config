@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "device": "",
+  "agents": {
+    "codex": {},
+    "claude-code": {},
+    "deepseek-harness": {},
+    "opencode": {},
+    "agy": {}
+  }
+}

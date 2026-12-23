@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>技能安装面板</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<div id="app">
+<header>
+<div class="wrap brand">
+<svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+<rect width="32" height="32" rx="9" fill="#007361"/>
+<path d="m6 11 10-5 10 5-10 5z" fill="#fff"/>
+<path d="m6 16 10 5 10-5M6 21l10 5 10-5" fill="none" stroke="#99f0d2" stroke-width="2.1" stroke-linejoin="round"/>
+</svg>
+<b>config</b>
+<span class="slash">/</span>技能安装面板<div class="grow">
+</div>
+<span class="badge">本地记录</span>
+<button id="manage" data-manage class="action">矩阵与配置</button>
+</div>
+</header>
+<div class="wrap">
+<section class="hero">
+<svg class="art" viewBox="0 0 360 210" aria-hidden="true">
+<defs>
+<g id="sheet" stroke="#187965" stroke-width="1.6" stroke-linejoin="round">
+<path d="M99 87v10q0 5 7 8l69 35q8 4 16 0l69-35q7-3 7-8V87" fill="#8dd5bd"/>
+<path d="m106 80 69-35q8-4 16 0l69 35q14 7 0 14l-69 35q-8 4-16 0l-69-35q-14-7 0-14Z"/>
+</g>
+</defs>
+<g stroke="#56a994" fill="none" stroke-width="1.5" stroke-dasharray="5 4">
+<path d="M12 120l64 33 107-54L324 28M48 28l273 139M239 128l66-33 45 23"/>
+</g>
+<g stroke="#187965" stroke-width="1.5" fill="#fff">
+<circle cx="48" cy="28" r="4"/>
+<circle cx="321" cy="167" r="4"/>
+<circle cx="324" cy="28" r="4"/>
+<circle cx="12" cy="120" r="4"/>
+<path d="m60 145 16-8 16 8v7l-16 8-16-8z" fill="#ffcf75"/>
+<path d="m60 145 16 8 16-8m-16 8v7"/>
+<rect x="298" y="87" width="14" height="14" rx="3" transform="rotate(45 305 94)" fill="#20b196"/>
+</g>
+<use href="#sheet" y="48" fill="#3eb395"/>
+<use href="#sheet" y="18" fill="#bdeddc"/>
+<use href="#sheet" y="-13" fill="#f6fffd"/>
+<path d="m164 61-32 5 7 16m63 5 32-5-7-16m-56 29 25-42" fill="none" stroke="#087765" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M95 24v22M84 35h22m160 112v16m-8-8h16M65 77v10m-5-5h10" stroke="#128c77" stroke-width="2.5"/>
+</svg>
+<h1>多端安装对照</h1>
+<div class="box">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<circle cx="10" cy="10" r="7"/>
+<path d="m15 15 6 6"/>
+</svg>
+<input id="q" aria-label="搜索技能" placeholder="搜索技能名或你想做的事" autocomplete="off">
+<kbd id="slash">/</kbd>
+<button id="clear" hidden aria-label="清空搜索">
+</button>
+</div>
+<div class="quick">
+<span>试试</span>
+<button>提交前检查代码</button>
+<button>写提交信息</button>
+<button>画流程图</button>
+<button>发布打包</button>
+</div>
+</section>
+<main>
+<div id="registration" hidden>
+<button class="outline" id="reload">刷新登记</button>
+<span role="status" id="loadStatus"></span>
+</div>
+<section>
+<div class="control">
+<div class="ctlLeft">
+<button class="action" id="startBatch">批量管理</button>
+<button class="outline" id="stars" aria-label="只看收藏" title="只看收藏" aria-pressed="false">只看收藏</button>
+</div>
+<div class="filterBox">
+<select id="device" aria-label="当前设备">
+</select>
+<select id="agent" aria-label="筛选智能体">
+<option value="">全部智能体</option>
+</select>
+<select id="installed" aria-label="筛选安装情况">
+<option value="">安装情况</option>
+<option value="ok">已安装</option>
+<option value="symlink">软链接</option>
+<option value="copy">文件副本</option>
+<option value="installed">方式不明</option>
+<option value="no">未安装</option>
+<option value="unknown">未核对</option>
+</select>
+<button id="more" aria-label="更多筛选" aria-controls="advanced" aria-expanded="false" class="outline">筛选</button>
+</div>
+</div>
+<div class="extra" id="advanced" hidden>
+<label>分类<select id="category">
+</select>
+</label>
+<label>标签<select id="tag">
+<option value="">全部标签</option>
+</select>
+</label>
+<button class="link" id="reset">重置筛选</button>
+</div>
+<div class="legend">
+<b tabindex="-1" id="title" aria-live="polite">
+</b>
+<span id="context">
+</span>
+<button class="link" id="clearAll" hidden>清空筛选</button>
+<span class="hint" id="summary">
+</span>
+</div>
+<div id="results" class="grid">
+</div>
+<div id="notice">
+</div>
+</section>
+</main>
+<footer>目录来自 Agent/skills · 状态来自登记或手动记录，重载页面前请导出 · 面板不会安装或卸载技能</footer>
+</div>
+<dialog aria-labelledby="heading">
+</dialog>
+<dialog id="settings" aria-labelledby="stitle">
+<div class="head row">
+<h2 class="grow" id="stitle">安装矩阵与配置</h2>
+<button aria-label="关闭配置" class="close" id="quit">
+</button>
+</div>
+<div class="body">
+<div class="configrow">
+<section>
+<b>空白模板 · 可共享</b>
+<code>skills.example.json</code>
+<p>定义版本和五个智能体。技能记录留空，未填写的状态一律为“未核对”。</p>
+<div class="row">
+<button id="template" class="outline">下载空白模板</button>
+<button id="blank" class="link">用模板新建</button>
+</div>
+</section>
+<section>
+<b>本机配置 · 不提交</b>
+<code>skills.local.json</code>
+<p>每台设备单独保存一份。请放在仓库与同步目录之外，不要填写敏感信息。</p>
+<div class="row">
+<button class="action" id="export">导出当前配置</button>
+<button class="outline" id="import">导入本机配置</button>
+<input type="file" accept=".json,application/json" id="picker" hidden>
+</div>
+</section>
+</div>
+<div class="subbar">
+<b>当前设备</b>
+<select aria-label="切换配置设备" id="profile">
+</select>
+<label>别名 <input id="alias" maxlength="30" placeholder="填写设备别名" autocomplete="off" spellcheck="false">
+</label>
+</div>
+<div id="report" role="status">
+</div>
+<div class="scroll">
+</div>
+<div class="miniMatrix">
+</div>
+<p class="hint">修改只影响本页记录，不会执行安装。关闭网页前请导出需要保留的配置。</p>
+<details id="peek">
+<summary>查看 JSON 与字段约定</summary>
+<p class="hint">symlink 软链接 · copy 文件副本 · installed 已安装但方式未知 · not_installed 已确认未安装 · 省略表示未核对</p>
+<select id="which" aria-label="配置预览">
+<option>当前配置</option>
+<option>空白模板</option>
+</select>
+<textarea readonly rows="9" aria-label="JSON 内容">
+</textarea>
+</details>
+</div>
+</dialog>
+<dialog id="editor" aria-labelledby="editTitle">
+<div class="row head">
+<h2 id="editTitle" class="grow">
+</h2>
+<button class="close" id="cancelEdit" aria-label="关闭">
+</button>
+</div>
+<div class="body">
+<p class="hint">仅修改当前设备的记录。请先核实安装情况，关闭前在矩阵中导出。</p>
+<div id="editRows">
+</div>
+<div class="editEnd">
+<button class="outline" id="cancel">取消</button>
+<button id="apply" class="action">更新记录</button>
+</div>
+</div>
+</dialog>
+<dialog id="batch" aria-labelledby="btitle">
+<div class="head row">
+<h2 class="grow" id="btitle">批量管理</h2>
+<button id="bclose" class="close" aria-label="关闭批量管理">
+</button>
+</div>
+<section id="choose">
+<div class="btools">
+<div class="bbrow">
+<div class="switch" aria-label="批量操作" role="group">
+<button data-op="install" aria-pressed="true">安装</button>
+<button data-op="remove" aria-pressed="false">卸载</button>
+</div>
+<label id="methodLabel">安装方式<select id="how">
+<option value="symlink">软链接</option>
+<option value="copy">文件副本</option>
+</select>
+</label>
+<label id="removeLabel" hidden>当前方式<select id="whichMethod">
+<option value="">不限方式</option>
+<option value="symlink">软链接</option>
+<option value="copy">文件副本</option>
+<option value="installed">方式不明</option>
+</select>
+</label>
+<div class="grow">
+</div>
+<div class="searchMini">
+<input id="bq" type="search" placeholder="搜索技能" aria-label="批量搜索技能">
+</div>
+<select id="bc" aria-label="选择智能体">
+<option value="">全部智能体</option>
+</select>
+</div>
+<div class="bbrow">
+<p class="grow" id="btips">
+</p>
+<button class="link" id="pickall">全选可操作项</button>
+</div>
+</div>
+<div class="pickgrid" id="pickgrid">
+</div>
+</section>
+<section id="review" hidden>
+<div class="bbrow">
+<button id="bback" class="link">返回选择</button>
+<span class="grow">
+</span>
+<b id="methodText">
+</b>
+</div>
+<div id="chosenList">
+</div>
+<label for="promptText">
+<b>发送给 Agent 的提示词</b>
+</label>
+<textarea id="promptText" readonly spellcheck="false">
+</textarea>
+</section>
+<div class="bfoot">
+<div class="bstatus" role="status" id="bstatus">
+</div>
+<div class="bbrow">
+<strong id="tally" aria-live="polite">
+</strong>
+<button class="link" id="clearbatch">清空</button>
+<div class="grow">
+</div>
+<button class="outline" id="preview">预览清单</button>
+<button class="action" id="copybatch">复制提示词</button>
+</div>
+</div>
+</dialog>
+</div>
+<script type="application/json" id="catalog">CATALOG</script>
+<script>/* CODE */</script>
+</body></html>
